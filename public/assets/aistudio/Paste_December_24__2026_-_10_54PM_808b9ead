@@ -1,0 +1,2771 @@
+```html
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="पवनराजे फाउंडेशन" />
+  <meta name="description" content="पवनराजे फाउंडेशन, धाराशिव — शासकीय योजना लाभार्थी नोंदणी, युनिक संदर्भ क्रमांक व ३०-दिवस फॉलोअप प्रणाली" />
+  <title>पवनराजे फाउंडेशन, धाराशिव — लाभार्थी नोंदणी व फॉलोअप प्रणाली</title>
+
+  <!-- Inline SVG App Icon & PWA Manifest Data URI -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%231e3a8a'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23d97706' stroke-width='8'/%3E%3Ctext x='64' y='78' font-family='sans-serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EPF%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a8a'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%23d97706' stroke-width='10'/%3E%3Ctext x='90' y='110' font-family='sans-serif' font-size='64' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EPF%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E0%A4%AA%E0%A4%B5%E0%A4%A8%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A5%87%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%22%2C%22short_name%22%3A%22PF%20%E0%A4%A7%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%B6%E0%A4%BF%E0%A4%B5%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f1f5f9%22%2C%22theme_color%22%3A%22%231e3a8a%22%7D" />
+
+  <!-- Noto Sans Devanagari for crisp Marathi rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS for .xlsx Excel Export (with automatic UTF-8 CSV fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <!-- Firebase v10 Compat SDK (Authentication + Cloud Firestore Offline Persistence) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0f2357',
+              800: '#1e3a8a',
+              700: '#1d4ed8',
+              600: '#2563eb'
+            },
+            saffron: {
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309'
+            }
+          },
+          fontFamily: {
+            marathi: ['"Noto Sans Devanagari"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-slate: #f1f5f9;
+      --ink: #0f172a;
+      --border-strong: #94a3b8;
+      --navy: #1e3a8a;
+      --royal: #1d4ed8;
+      --saffron: #d97706;
+      --ok: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-slate);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* High-contrast accessible inputs */
+    .pf-input, .pf-select, .pf-textarea {
+      width: 100%;
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #94a3b8;
+      border-radius: 0.625rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .pf-input::placeholder, .pf-textarea::placeholder { color: #64748b; }
+    .pf-input:focus, .pf-select:focus, .pf-textarea:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+    }
+    .pf-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+
+    /* Print / A4 PDF System */
+    #print-container { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #app-shell, #login-screen, .modal-overlay, #toast-root {
+        display: none !important;
+      }
+      #print-container {
+        display: block !important;
+        width: 100% !important;
+        font-family: "Noto Sans Devanagari", sans-serif !important;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.5pt;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #334155;
+        padding: 3.5px 5px;
+        vertical-align: top;
+      }
+      .print-table th {
+        background-color: #e2e8f0 !important;
+        font-weight: 700;
+        text-align: left;
+      }
+      .print-section-title {
+        background-color: #1e3a8a !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        font-size: 9pt;
+        padding: 3px 6px;
+        margin-top: 6px;
+        margin-bottom: 2px;
+      }
+      .letterhead-spacer {
+        height: 7.6cm;
+        width: 100%;
+        display: block;
+      }
+      .tear-off {
+        border-top: 1.5px dashed #0f172a;
+        margin-top: 8px;
+        padding-top: 6px;
+      }
+      .no-break { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="font-marathi antialiased">
+
+  <!-- TOAST NOTIFICATION ROOT -->
+  <div id="toast-root" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIN SCREEN                                              -->
+  <!-- ========================================================= -->
+  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <!-- Header Brand -->
+      <div class="bg-navy-800 text-white px-6 py-6 text-center relative">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/10 border-2 border-saffron-500 flex items-center justify-center shadow-inner">
+          <svg class="w-10 h-10 text-white" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6L52 16V31C52 44.5 43.3 54.6 32 58C20.7 54.6 12 44.5 12 31V16L32 6Z" stroke="#f59e0b" stroke-width="4" fill="#1e3a8a"/>
+            <path d="M32 20V44M20 32H44" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">पवनराजे फाउंडेशन, धाराशिव</h1>
+        <p class="text-blue-100 text-xs mt-1 leading-relaxed">पवनराजे कॉम्प्लेक्स, छत्रपती संभाजीनगर रोड, धाराशिव</p>
+        <div class="mt-3 inline-flex items-center gap-2 bg-amber-600/95 text-white text-xs font-bold px-3 py-1 rounded-full">
+          <span>हेल्पलाईन: 9145066909 / 9158066909</span>
+        </div>
+      </div>
+
+      <!-- Free Notice -->
+      <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-bold text-amber-900">
+        "शासकीय योजना मार्गदर्शन, नोंदणी व संदर्भ सेवा पूर्णपणे निःशुल्क आहे."
+      </div>
+
+      <div class="p-6">
+        <div id="login-status-pill" class="mb-4 text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-between">
+          <span id="login-conn-text">Firebase स्थिती तपासत आहे...</span>
+          <button type="button" onclick="openFirebaseConfigModal()" class="text-navy-700 underline font-bold hover:text-navy-900">कॉन्फिग सेट करा</button>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="pf-label">ईमेल पत्ता</label>
+            <input id="login-email" type="email" class="pf-input" placeholder="तुमचा अधिकृत ईमेल टाका" required autocomplete="username" />
+          </div>
+          <div>
+            <label for="login-password" class="pf-label">पासवर्ड</label>
+            <input id="login-password" type="password" class="pf-input" placeholder="पासवर्ड टाका" required autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" id="btn-login-submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <span>लॉगिन करा</span>
+          </button>
+        </form>
+
+        <div class="mt-3 flex items-center justify-between text-xs">
+          <button type="button" onclick="handleForgotPassword()" class="text-navy-700 font-semibold hover:underline">पासवर्ड विसरलात?</button>
+          <button type="button" onclick="openFirebaseConfigModal()" class="text-slate-600 font-semibold hover:underline">Firebase सेटिंग्ज</button>
+        </div>
+
+        <!-- Demo / Offline Preview Mode -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <p class="text-xs text-slate-600 font-semibold text-center mb-3">
+            Firebase कॉन्फिग नसल्यास किंवा चाचणीसाठी स्थानिक डेमो मोड सुरू करा:
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="enterDemoMode('admin')" class="bg-blue-50 hover:bg-blue-100 text-navy-800 border border-blue-300 font-bold text-xs py-2.5 px-2 rounded-xl transition">
+              Admin डेमो<br/><span class="font-normal text-[11px]">(मुख्य अधिकारी)</span>
+            </button>
+            <button type="button" onclick="enterDemoMode('staff')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs py-2.5 px-2 rounded-xl transition">
+              Staff डेमो<br/><span class="font-normal text-[11px]">(प्रतिनिधी)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-4 py-2.5 text-center text-[11px] text-slate-600 font-medium">
+        संपर्क: 9145066909 / 9158066909 • पवनराजे फाउंडेशन, धाराशिव
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION SHELL                                    -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col pb-20 md:pb-6">
+
+    <!-- Top Header -->
+    <header class="bg-navy-800 text-white shadow-md sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-saffron-500 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 6L52 16V31C52 44.5 43.3 54.6 32 58C20.7 54.6 12 44.5 12 31V16L32 6Z" stroke="#f59e0b" stroke-width="4" fill="#1e3a8a"/>
+              <path d="M32 20V44M20 32H44" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold truncate leading-tight">पवनराजे फाउंडेशन, धाराशिव</div>
+            <div class="text-[11px] text-blue-100 truncate">हेल्पलाईन: 9145066909 / 9158066909</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Live Sync Status Badge -->
+          <span id="sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-100 border border-amber-400/50">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-text">डेमो मोड</span>
+          </span>
+
+          <!-- Role Badge -->
+          <span id="role-badge" class="hidden sm:inline-flex text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/25">
+            मुख्य अधिकारी
+          </span>
+
+          <button type="button" onclick="handleLogout()" title="लॉगआउट" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-white/20 transition">
+            बाहेर पडा
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Top Nav -->
+      <nav class="hidden md:block bg-navy-900/95 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-5 flex items-center gap-1 overflow-x-auto">
+          <button type="button" data-nav="dashboard" class="nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap">डॅशबोर्ड</button>
+          <button type="button" data-nav="register" class="nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap">+ नवीन नोंदणी</button>
+          <button type="button" data-nav="records" class="nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap">यादी व ३०-दिवस फॉलोअप</button>
+          <button type="button" data-nav="staff" class="nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap">कर्मचारी व्यवस्थापन</button>
+          <button type="button" data-nav="settings" class="nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap">सेटिंग्ज व प्रिंट</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Free service subtle strip -->
+    <div class="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-center text-[11px] sm:text-xs font-bold text-amber-900">
+      "शासकीय योजना मार्गदर्शन, नोंदणी व संदर्भ सेवा पूर्णपणे निःशुल्क आहे."
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-4 flex-1">
+
+      <!-- ===================================================== -->
+      <!-- TAB 1: DASHBOARD                                      -->
+      <!-- ===================================================== -->
+      <section id="tab-dashboard" class="tab-view space-y-4">
+        <!-- Quick Actions & Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">हेड ऑफिस डॅशबोर्ड व आढावा</h2>
+            <p id="dashboard-subtitle" class="text-xs text-slate-600 font-medium">सर्व शाखा व शिबिरांचा एकत्रित थेट अहवाल</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('register')" class="bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow">+ नवीन नोंदणी</button>
+            <button type="button" onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow">Excel अहवाल</button>
+            <button type="button" onclick="printConsolidatedReport()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow">PDF अहवाल प्रिंट</button>
+            <button type="button" onclick="exportJsonBackup()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl">JSON बॅकअप</button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">शाखा / शिबिर</label>
+              <select id="dash-filter-branch" class="pf-select text-xs py-2" onchange="renderDashboard()">
+                <option value="">सर्व शाखा</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">तालुका</label>
+              <select id="dash-filter-taluka" class="pf-select text-xs py-2" onchange="renderDashboard()">
+                <option value="">सर्व तालुके</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">तारीख पासून</label>
+              <input id="dash-filter-from" type="date" class="pf-input text-xs py-2" onchange="renderDashboard()" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">तारीख पर्यंत</label>
+              <input id="dash-filter-to" type="date" class="pf-input text-xs py-2" onchange="renderDashboard()" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">योजना</label>
+              <select id="dash-filter-scheme" class="pf-select text-xs py-2" onchange="renderDashboard()">
+                <option value="">सर्व योजना</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">केस स्थिती</label>
+              <select id="dash-filter-status" class="pf-select text-xs py-2" onchange="renderDashboard()">
+                <option value="">सर्व स्थिती</option>
+                <option value="प्रक्रिया सुरू">प्रक्रिया सुरू</option>
+                <option value="लाभ पूर्ण व समाधानी">लाभ पूर्ण व समाधानी</option>
+                <option value="वाढीव मुदत">वाढीव मुदत</option>
+                <option value="अन्यत्र संदर्भित">अन्यत्र संदर्भित</option>
+                <option value="अपात्र/नकार">अपात्र/नकार</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-2.5 flex justify-end">
+            <button type="button" onclick="resetDashboardFilters()" class="text-xs font-bold text-navy-700 hover:underline">फिल्टर साफ करा</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5"></div>
+
+        <!-- Overdue & Due Today Alert List -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-sm sm:text-base text-navy-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
+              थकीत व आजचे फॉलोअप स्मरणपत्रे
+            </h3>
+            <button type="button" onclick="openRecordsWithFilter('due')" class="text-xs font-bold text-navy-700 hover:underline">सर्व पहा →</button>
+          </div>
+          <div id="dash-alerts-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Branch Summary + Scheme Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h3 class="font-extrabold text-sm sm:text-base text-navy-900 mb-3">शाखा / शिबिरनिहाय एकत्रित सारांश</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800 border-b border-slate-300">
+                    <th class="text-left px-3 py-2 font-bold">कोड / शिबिर</th>
+                    <th class="text-center px-2 py-2 font-bold">एकूण</th>
+                    <th class="text-center px-2 py-2 font-bold">अपूर्ण कागदपत्रे</th>
+                    <th class="text-center px-2 py-2 font-bold">प्रलंबित फॉलोअप</th>
+                    <th class="text-center px-2 py-2 font-bold">पूर्ण लाभ</th>
+                    <th class="text-center px-2 py-2 font-bold">सरासरी स्कोअर</th>
+                  </tr>
+                </thead>
+                <tbody id="branch-summary-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h3 class="font-extrabold text-sm sm:text-base text-navy-900 mb-3">योजनानिहाय वितरण</h3>
+            <div id="scheme-breakdown" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 2: BENEFICIARY REGISTRATION FORM                  -->
+      <!-- ===================================================== -->
+      <section id="tab-register" class="tab-view hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="form-page-title" class="text-lg sm:text-xl font-extrabold text-navy-900">नवीन लाभार्थी नोंदणी फॉर्म</h2>
+            <p class="text-xs text-slate-600 font-medium">सबमिट केल्यावर युनिक संदर्भ क्रमांक (<span class="font-bold">PF/CODE/YEAR/XXXX</span>) आपोआप तयार होईल</p>
+          </div>
+          <button type="button" id="btn-cancel-edit" onclick="resetBeneficiaryForm()" class="hidden text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg">संपादन रद्द करा</button>
+        </div>
+
+        <form id="beneficiary-form" class="space-y-4">
+          <input type="hidden" id="edit-record-id" value="" />
+
+          <!-- Section 1 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-sm font-extrabold text-navy-800 border-b border-slate-200 pb-2 mb-3">१. संदर्भ व शिबिर ठिकाण तपशील</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="pf-label" for="f-reg-date">नोंदणी दिनांक *</label>
+                <input id="f-reg-date" type="date" class="pf-input" required />
+              </div>
+              <div>
+                <label class="pf-label" for="f-branch-code">शाखा / शिबिर कोड *</label>
+                <select id="f-branch-code" class="pf-select" required onchange="toggleCustomBranchInput()">
+                  <option value="DHR">DHR — धाराशिव</option>
+                  <option value="KLB">KLB — कळंब</option>
+                  <option value="BHM">BHM — भूम</option>
+                  <option value="TLJ">TLJ — तुळजापूर</option>
+                  <option value="UMR">UMR — उमरगा</option>
+                  <option value="LHR">LHR — लोहारा</option>
+                  <option value="WSH">WSH — वाशी</option>
+                  <option value="PRD">PRD — परंडा</option>
+                  <option value="TER">TER — विशेष शिबिर (तेर)</option>
+                  <option value="CUSTOM">इतर (कस्टम कोड)</option>
+                </select>
+              </div>
+              <div id="custom-branch-wrap" class="hidden">
+                <label class="pf-label" for="f-custom-code">कस्टम कोड (२-६ अक्षरे) *</label>
+                <input id="f-custom-code" type="text" maxlength="6" class="pf-input uppercase" placeholder="उदा. CMP1" />
+              </div>
+              <div>
+                <label class="pf-label" for="f-reg-type">नोंदणी प्रकार *</label>
+                <select id="f-reg-type" class="pf-select" required>
+                  <option value="आरोग्य शिबिर">आरोग्य शिबिर</option>
+                  <option value="दैनंदिन कार्यालय">दैनंदिन कार्यालय</option>
+                  <option value="फिरती सेवा / घरभेट">फिरती सेवा / घरभेट</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-2">
+                <label class="pf-label" for="f-camp-name">शिबिर / ठिकाणाचे नाव</label>
+                <input id="f-camp-name" type="text" class="pf-input" placeholder="उदा. उप-जिल्हा रुग्णालय शिबिर / मुख्य कार्यालय" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-sm font-extrabold text-navy-800 border-b border-slate-200 pb-2 mb-3">२. लाभार्थीची वैयक्तिक व संपर्क माहिती</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="sm:col-span-2">
+                <label class="pf-label" for="f-full-name">लाभार्थीचे पूर्ण नाव *</label>
+                <input id="f-full-name" type="text" class="pf-input" placeholder="नाव, मधले नाव, आडनाव" required />
+              </div>
+              <div>
+                <label class="pf-label" for="f-age">वय (वर्षे)</label>
+                <input id="f-age" type="number" min="0" max="120" class="pf-input" placeholder="उदा. 45" />
+              </div>
+              <div>
+                <label class="pf-label" for="f-gender">लिंग</label>
+                <select id="f-gender" class="pf-select">
+                  <option value="पु.">पुरुष (पु.)</option>
+                  <option value="स्त्री">स्त्री</option>
+                  <option value="इतर">इतर</option>
+                </select>
+              </div>
+              <div>
+                <label class="pf-label" for="f-taluka">तालुका *</label>
+                <select id="f-taluka" class="pf-select" required></select>
+              </div>
+              <div>
+                <label class="pf-label" for="f-village">गाव / वस्ती / प्रभाग *</label>
+                <input id="f-village" type="text" class="pf-input" placeholder="गावाचे नाव" required />
+              </div>
+              <div>
+                <label class="pf-label" for="f-mobile">मोबाईल क्र. (व्हॉट्सॲप) *</label>
+                <input id="f-mobile" type="tel" maxlength="10" pattern="[0-9]{10}" class="pf-input" placeholder="१०-अंकी मोबाईल क्रमांक" required />
+              </div>
+              <div>
+                <label class="pf-label" for="f-source">माहिती स्रोत</label>
+                <select id="f-source" class="pf-select">
+                  <option value="थेट">थेट संपर्क</option>
+                  <option value="आशा/अंगणवाडी">आशा/अंगणवाडी</option>
+                  <option value="ग्रामपंचायत">ग्रामपंचायत</option>
+                  <option value="योजना मित्र">योजना मित्र</option>
+                </select>
+              </div>
+              <div>
+                <label class="pf-label" for="f-alt-name">पर्यायी / नातेवाईक नाव</label>
+                <input id="f-alt-name" type="text" class="pf-input" placeholder="नातेवाईकाचे नाव" />
+              </div>
+              <div>
+                <label class="pf-label" for="f-alt-mobile">पर्यायी मोबाईल क्र.</label>
+                <input id="f-alt-mobile" type="tel" maxlength="10" class="pf-input" placeholder="१०-अंकी मोबाईल क्रमांक" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="pf-label">प्राधान्य गट (लागू असल्यास निवडा)</label>
+                <div class="flex flex-wrap gap-2 mt-1" id="f-priority-groups"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-sm font-extrabold text-navy-800 border-b border-slate-200 pb-2 mb-3">३. गरज, शासकीय योजना व संदर्भ तपशील</div>
+            <div class="space-y-3">
+              <div>
+                <label class="pf-label" for="f-problem-desc">आजाराचे / समस्येचे किंवा अपेक्षित मदतीचे संक्षिप्त वर्णन</label>
+                <textarea id="f-problem-desc" rows="2" class="pf-textarea" placeholder="थोडक्यात माहिती लिहा..."></textarea>
+              </div>
+
+              <div>
+                <label class="pf-label">लागू शासकीय योजना / उपक्रम</label>
+                <div class="flex flex-wrap gap-2 mt-1" id="f-schemes"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="pf-label" for="f-other-scheme">इतर योजना (असल्यास नाव)</label>
+                  <input id="f-other-scheme" type="text" class="pf-input" placeholder="इतर योजनेचे नाव" />
+                </div>
+                <div>
+                  <label class="pf-label" for="f-service-needed">अपेक्षित सेवा</label>
+                  <select id="f-service-needed" class="pf-select">
+                    <option value="मोफत तपासणी">मोफत तपासणी</option>
+                    <option value="कॅशलेस शस्त्रक्रिया">कॅशलेस शस्त्रक्रिया</option>
+                    <option value="चॅरिटी बेड">चॅरिटी बेड</option>
+                    <option value="सहाय्यक साहित्य">सहाय्यक साहित्य</option>
+                    <option value="अर्ज / दाखला मार्गदर्शन">अर्ज / दाखला मार्गदर्शन</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="pf-label" for="f-priority-level">प्राधान्य स्तर *</label>
+                  <select id="f-priority-level" class="pf-select">
+                    <option value="नियमित">नियमित (साधारण प्रक्रिया)</option>
+                    <option value="मध्यम">मध्यम (७ दिवसांत संपर्क)</option>
+                    <option value="तातडीचे">तातडीचे (२४ तासांत संपर्क)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="pf-label" for="f-referred-to">संदर्भित रुग्णालय / कार्यालय व विभाग</label>
+                  <input id="f-referred-to" type="text" class="pf-input" placeholder="रुग्णालय / तहसील / समाजकल्याण इ." />
+                </div>
+                <div>
+                  <label class="pf-label" for="f-officer-doctor">डॉक्टर / अधिकारी (पर्यायी)</label>
+                  <input id="f-officer-doctor" type="text" class="pf-input" placeholder="डॉक्टर / अधिकाऱ्याचे पद किंवा नाव" />
+                </div>
+                <div>
+                  <label class="pf-label" for="f-referral-letter">क्रमांकित संदर्भ पत्र क्र.</label>
+                  <input id="f-referral-letter" type="text" class="pf-input" placeholder="उदा. PF/DHR/2026/0001" />
+                </div>
+              </div>
+              <div>
+                <label class="pf-label" for="f-arogya-mitra">आरोग्य मित्र / रुग्णालय संपर्क माहिती (पर्यायी)</label>
+                <input id="f-arogya-mitra" type="text" class="pf-input" placeholder="आरोग्य मित्राचे नाव व माहिती" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: 8-Item Document Checklist -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-3">
+              <div class="text-sm font-extrabold text-navy-800">४. कागदपत्र तपासणी यादी (८ दस्तऐवज)</div>
+              <span id="live-doc-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">सर्व पूर्ण</span>
+            </div>
+            <div id="doc-checklist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div>
+                <label class="pf-label" for="f-other-doc-name">इतर दस्तऐवजाचे नाव (लागू असल्यास)</label>
+                <input id="f-other-doc-name" type="text" class="pf-input" placeholder="उदा. जातीचा दाखला / जन्म दाखला" />
+              </div>
+              <div>
+                <label class="pf-label" for="f-docs-due-date">अपूर्ण कागदपत्रे पूर्तता अपेक्षित दिनांक</label>
+                <input id="f-docs-due-date" type="date" class="pf-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Consent & Dynamic Staff Assignment -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-sm font-extrabold text-navy-800 border-b border-slate-200 pb-2 mb-3">५. संमती व कर्मचारी नेमणूक</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <label class="pf-label" for="f-assigned-staff">जबाबदार कर्मचारी / प्रतिनिधी</label>
+                <select id="f-assigned-staff" class="pf-select">
+                  <option value="">-- कर्मचारी निवडा (कर्मचारी टॅबमधून जोडा) --</option>
+                </select>
+                <p id="no-staff-hint" class="hidden text-[11px] text-amber-700 font-semibold mt-1">
+                  सध्या कर्मचारी यादी रिकामी आहे. Admin "कर्मचारी व्यवस्थापन" टॅबमधून नावे जोडू शकतात.
+                </p>
+              </div>
+              <div class="flex items-end">
+                <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
+                  <strong>अधिकृत हेल्पलाईन:</strong> 9145066909 / 9158066909
+                </div>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer">
+              <input id="f-consent" type="checkbox" class="mt-1 w-4 h-4 accent-navy-800 shrink-0" required />
+              <span class="text-xs font-semibold text-slate-800 leading-relaxed">
+                "मी दिलेली माहिती खरी असून माझ्या योजनेच्या/उपचाराच्या कामापुरती व पुढील फॉलोअपसाठी पवनराजे फाउंडेशनकडून संपर्क साधण्यास व संबंधित रुग्णालय/कार्यालयाशी ती शेअर करण्यास माझी संमती आहे. ही सेवा पूर्णपणे निःशुल्क असल्याचे मला स्पष्टपणे सांगण्यात आले आहे."
+              </span>
+            </label>
+          </div>
+
+          <!-- Form Submit Bar -->
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-end">
+            <button type="button" onclick="resetBeneficiaryForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold py-3 px-5 rounded-xl text-sm">फॉर्म रिकामा करा</button>
+            <button type="submit" id="btn-save-beneficiary" class="bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-3 px-7 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
+              <span>नोंदणी जतन करा व संदर्भ क्र. मिळवा</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 3: RECORDS & 30-DAY FOLLOW-UP                     -->
+      <!-- ===================================================== -->
+      <section id="tab-records" class="tab-view hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">लाभार्थी यादी व ३०-दिवस फॉलोअप</h2>
+            <p class="text-xs text-slate-600 font-medium">एकूण <span id="records-count" class="font-bold text-navy-900">0</span> नोंदी आढळल्या</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl">Excel डाउनलोड</button>
+            <button type="button" onclick="printConsolidatedReport()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl">PDF प्रिंट</button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Chips -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+          <input id="rec-search" type="search" class="pf-input" placeholder="नाव, संदर्भ क्र., गाव किंवा मोबाईलने शोधा..." oninput="renderRecords()" />
+          <div class="flex flex-wrap gap-2" id="rec-chips">
+            <button type="button" data-chip="all" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-navy-800 text-white">सर्व</button>
+            <button type="button" data-chip="due" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">आजचे / थकीत फॉलोअप</button>
+            <button type="button" data-chip="docs" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">अपूर्ण कागदपत्रे</button>
+            <button type="button" data-chip="urgent" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">तातडीचे</button>
+            <button type="button" data-chip="completed" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">लाभ पूर्ण</button>
+          </div>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="records-cards" class="grid grid-cols-1 gap-3 md:hidden"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm border-collapse min-w-[900px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-b border-slate-300 text-xs">
+                <th class="text-left px-3 py-2.5 font-bold">संदर्भ क्र. / दिनांक</th>
+                <th class="text-left px-3 py-2.5 font-bold">लाभार्थी व संपर्क</th>
+                <th class="text-left px-3 py-2.5 font-bold">गाव / तालुका</th>
+                <th class="text-left px-3 py-2.5 font-bold">योजना व प्राधान्य</th>
+                <th class="text-center px-2 py-2.5 font-bold">कागदपत्रे</th>
+                <th class="text-center px-2 py-2.5 font-bold">३०-दिवस फॉलोअप</th>
+                <th class="text-center px-2 py-2.5 font-bold">स्थिती</th>
+                <th class="text-right px-3 py-2.5 font-bold">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="records-empty" class="hidden bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+          <p class="text-slate-600 font-bold text-sm">या फिल्टरनुसार कोणतीही नोंद आढळली नाही.</p>
+          <button type="button" onclick="navigateTo('register')" class="mt-3 bg-navy-800 text-white text-xs font-bold px-4 py-2 rounded-xl">+ पहिली नोंदणी करा</button>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 4: STAFF MANAGEMENT (DYNAMIC, STARTS EMPTY)       -->
+      <!-- ===================================================== -->
+      <section id="tab-staff" class="tab-view hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">कर्मचारी व्यवस्थापन</h2>
+            <p class="text-xs text-slate-600 font-medium">येथे जोडलेली नावे नोंदणी फॉर्म व फॉलोअपमध्ये आपोआप उपलब्ध होतील</p>
+          </div>
+          <span class="text-xs font-bold bg-blue-50 text-navy-800 border border-blue-200 px-3 py-1.5 rounded-full">
+            अधिकृत हेल्पलाईन: 9145066909 / 9158066909
+          </span>
+        </div>
+
+        <!-- Admin-Only Add/Edit Staff Form -->
+        <div id="staff-admin-form-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h3 id="staff-form-title" class="text-sm font-extrabold text-navy-800 mb-3">+ नवीन कर्मचारी / प्रतिनिधी जोडा</h3>
+          <form id="staff-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <input type="hidden" id="s-edit-id" value="" />
+            <div>
+              <label class="pf-label" for="s-name">कर्मचाऱ्याचे पूर्ण नाव *</label>
+              <input id="s-name" type="text" class="pf-input" placeholder="पूर्ण नाव लिहा" required />
+            </div>
+            <div>
+              <label class="pf-label" for="s-mobile">संपर्क क्रमांक *</label>
+              <input id="s-mobile" type="tel" maxlength="10" pattern="[0-9]{10}" class="pf-input" placeholder="१०-अंकी मोबाईल क्रमांक" required />
+            </div>
+            <div>
+              <label class="pf-label" for="s-role-label">पद / जबाबदारी</label>
+              <input id="s-role-label" type="text" class="pf-input" placeholder="उदा. तालुका प्रतिनिधी / फॉलोअप" />
+            </div>
+            <div>
+              <label class="pf-label" for="s-branch">शाखा कोड</label>
+              <select id="s-branch" class="pf-select">
+                <option value="DHR">DHR — धाराशिव</option>
+                <option value="KLB">KLB — कळंब</option>
+                <option value="BHM">BHM — भूम</option>
+                <option value="TLJ">TLJ — तुळजापूर</option>
+                <option value="UMR">UMR — उमरगा</option>
+                <option value="LHR">LHR — लोहारा</option>
+                <option value="WSH">WSH — वाशी</option>
+                <option value="PRD">PRD — परंडा</option>
+                <option value="TER">TER — तेर शिबिर</option>
+                <option value="ALL">सर्व शाखा</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm">जतन करा</button>
+              <button type="button" id="btn-staff-cancel" onclick="resetStaffForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="staff-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="staff-empty-state" class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+          <div class="text-3xl mb-2">👥</div>
+          <h4 class="font-extrabold text-slate-800 text-sm">सध्या कोणताही कर्मचारी जोडलेला नाही</h4>
+          <p class="text-xs text-slate-600 mt-1">मुख्य अधिकारी (Admin) वरील फॉर्ममधून नवीन कर्मचारी व प्रतिनिधींचे नाव आणि मोबाईल क्रमांक जोडू शकतात.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 5: SETTINGS, PRINT, BACKUP & SECURITY RULES       -->
+      <!-- ===================================================== -->
+      <section id="tab-settings" class="tab-view hidden space-y-4">
+        <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">सेटिंग्ज, प्रिंट, Firebase व सुरक्षा</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Print & Letterhead Settings -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-800">१. प्रिंट / A4 PDF सेटिंग्ज</h3>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="opt-letterhead" type="checkbox" class="mt-0.5 w-4 h-4 accent-navy-800" onchange="saveLetterheadSetting()" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">लेटरहेड प्रिंट मोड (A4 च्या वरची ७.६ सेमी जागा रिकामी ठेवा)</div>
+                <div class="text-xs text-slate-600">फाउंडेशनच्या प्री-प्रिंटेड लेटरहेडवर एक-पानी लाभार्थी फॉर्म प्रिंट करण्यासाठी हा पर्याय सुरू करा.</div>
+              </div>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="printConsolidatedReport()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">एकत्रित अहवाल PDF प्रिंट</button>
+              <button type="button" onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Excel (.xlsx) एक्सपोर्ट</button>
+            </div>
+          </div>
+
+          <!-- Firebase Connection Card -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-800">२. Firebase क्लाउड जोडणी</h3>
+            <div id="settings-conn-diag" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-slate-700"></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openFirebaseConfigModal()" class="bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Firebase Config बदला</button>
+              <button type="button" onclick="resetFirebaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl">कॉन्फिग रीसेट करा</button>
+            </div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-800">३. डेटा बॅकअप व रिस्टोर (JSON)</h3>
+            <p class="text-xs text-slate-600">सर्व लाभार्थी व कर्मचारी नोंदींचा पूर्ण बॅकअप डाउनलोड करा किंवा जुन्या फाईलमधून सुरक्षित मर्ज (Merge) रिस्टोर करा.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportJsonBackup()" class="bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">JSON बॅकअप डाउनलोड</button>
+              <label class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                JSON रिस्टोर करा
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importJsonBackup(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Official Helpline & Privacy -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2">
+            <h3 class="text-sm font-extrabold text-navy-800">४. अधिकृत संपर्क व गोपनीयता नियम</h3>
+            <p class="text-xs text-slate-700 font-semibold">पवनराजे फाउंडेशन, धाराशिव</p>
+            <p class="text-xs text-slate-600">पवनराजे कॉम्प्लेक्स, छत्रपती संभाजीनगर रोड, धाराशिव</p>
+            <p class="text-xs font-bold text-navy-900">अधिकृत हेल्पलाईन: 9145066909 / 9158066909</p>
+            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 font-semibold">
+              "शासकीय योजना मार्गदर्शन, नोंदणी व संदर्भ सेवा पूर्णपणे निःशुल्क आहे." लाभार्थींची कागदपत्रे व माहिती फक्त अधिकृत समन्वयासाठीच वापरावी.
+            </p>
+          </div>
+        </div>
+
+        <!-- Firestore Security Rules Collapsible Card -->
+        <details class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <summary class="cursor-pointer font-extrabold text-sm text-navy-900 flex items-center justify-between">
+            <span>५. शिफारस केलेले Firestore Security Rules (कॉपी करण्यासाठी उघडा)</span>
+            <button type="button" onclick="event.preventDefault(); copyText(document.getElementById('rules-code').textContent, 'Security Rules कॉपी केले!')" class="bg-navy-800 text-white text-[11px] font-bold px-3 py-1 rounded-lg">कॉपी करा</button>
+          </summary>
+          <pre id="rules-code" class="mt-3 p-3 rounded-xl bg-slate-900 text-slate-100 text-[11px] overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isActiveUser() {
+      return isSignedIn() && userDoc().active == true;
+    }
+    function isAdmin() {
+      return isActiveUser() && userDoc().role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /counters/{counterId} {
+      allow read, create, update: if isActiveUser();
+      allow delete: if isAdmin();
+    }
+
+    match /beneficiaries/{docId} {
+      allow read, create, update: if isActiveUser();
+      allow delete: if isAdmin();
+    }
+  }
+}</pre>
+        </details>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-40 grid grid-cols-5">
+      <button type="button" data-nav="dashboard" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>डॅशबोर्ड</span>
+      </button>
+      <button type="button" data-nav="register" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        <span>नोंदणी</span>
+      </button>
+      <button type="button" data-nav="records" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4"/></svg>
+        <span>फॉलोअप</span>
+      </button>
+      <button type="button" data-nav="staff" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>कर्मचारी</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>सेटिंग्ज</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: REGISTRATION SUCCESS                               -->
+  <!-- ========================================================= -->
+  <div id="success-modal" class="modal-overlay hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-emerald-700 text-white px-5 py-4 text-center">
+        <div class="text-3xl mb-1">✅</div>
+        <h3 class="font-extrabold text-lg">नोंदणी यशस्वीरित्या जतन झाली!</h3>
+      </div>
+      <div class="p-5 text-center space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-xs text-slate-500 font-bold">युनिक संदर्भ क्रमांक</div>
+          <div id="succ-ref-id" class="text-xl font-extrabold text-navy-900 tracking-wide mt-0.5">PF/DHR/2026/0001</div>
+          <div id="succ-name" class="text-sm font-bold text-slate-700 mt-1"></div>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" id="btn-succ-wa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">WhatsApp वर नोंदणी / कागदपत्र संदेश पाठवा</button>
+          <button type="button" id="btn-succ-print" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm">एक-पानी A4 फॉर्म PDF प्रिंट करा</button>
+          <button type="button" onclick="closeModal('success-modal'); resetBeneficiaryForm();" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-2.5 rounded-xl text-sm">पुढील नोंदणी करा</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: DETAIL & 30-DAY FOLLOW-UP                          -->
+  <!-- ========================================================= -->
+  <div id="detail-modal" class="modal-overlay hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-navy-800 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div id="det-ref-id" class="text-xs font-bold text-amber-300"></div>
+          <h3 id="det-title" class="text-base font-extrabold truncate"></h3>
+        </div>
+        <button type="button" onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+      </div>
+      <div id="detail-body" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+      <div id="detail-footer" class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: FIREBASE CONFIG EDITOR                             -->
+  <!-- ========================================================= -->
+  <div id="fb-config-modal" class="modal-overlay hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-navy-800 text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm sm:text-base">Firebase Config सेट करा (JSON)</h3>
+        <button type="button" onclick="closeModal('fb-config-modal')" class="w-8 h-8 rounded-lg bg-white/15 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          तुमच्या Firebase प्रोजेक्टमधील <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> JSON येथे पेस्ट करा. त्यानंतर अ‍ॅप रिअल-टाईम Cloud Firestore व Authentication वर चालेल.
+        </p>
+        <textarea id="fb-config-textarea" rows="8" class="pf-textarea font-mono text-xs" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="closeModal('fb-config-modal')" class="bg-slate-200 text-slate-800 font-bold text-xs px-4 py-2 rounded-xl">रद्द करा</button>
+          <button type="button" onclick="saveFirebaseConfigFromModal()" class="bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs px-4 py-2 rounded-xl">जतन करा व पुन्हा कनेक्ट करा</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMATION DIALOG                                -->
+  <!-- ========================================================= -->
+  <div id="confirm-modal" class="modal-overlay hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <h3 id="confirm-title" class="font-extrabold text-base text-slate-900">खात्री करा</h3>
+      <p id="confirm-message" class="text-sm text-slate-700 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('confirm-modal')" class="bg-slate-200 text-slate-800 font-bold text-xs px-4 py-2 rounded-xl">रद्द करा</button>
+        <button type="button" id="confirm-ok-btn" class="bg-red-700 hover:bg-red-800 text-white font-bold text-xs px-4 py-2 rounded-xl">होय, हटवा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DEDICATED PRINT CONTAINER (A4 FORM & HEAD OFFICE REPORT)  -->
+  <!-- ========================================================= -->
+  <div id="print-container"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- ========================================================= -->
+  <script>
+    /*
+     * =========================================================================
+     * DEFAULT FIREBASE CONFIG (Replace placeholders with your Firebase Web App)
+     * Or configure dynamically via "Firebase Config बदला" inside the app!
+     * =========================================================================
+     */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    /* STRICT OFFICIAL HELPLINE NUMBERS ONLY */
+    const OFFICIAL_NUM_1 = "9145066909";
+    const OFFICIAL_NUM_2 = "9158066909";
+    const OFFICIAL_HELPLINE_STR = `${OFFICIAL_NUM_1} / ${OFFICIAL_NUM_2}`;
+
+    /* STORAGE KEYS (Local Preview / Settings) */
+    const LS_KEYS = {
+      FB_CONFIG: "pf_firebase_config_v2",
+      LETTERHEAD: "pf_letterhead_mode_v2",
+      DEMO_BENEFICIARIES: "pf_demo_beneficiaries_v2",
+      DEMO_STAFF: "pf_demo_staff_v2",
+      DEMO_COUNTERS: "pf_demo_counters_v2",
+      DEMO_SESSION: "pf_demo_session_v2"
+    };
+
+    /* STATIC REFERENCE LISTS (ZERO PERSONAL NAMES) */
+    const BRANCH_OPTIONS = [
+      { code: "DHR", label: "धाराशिव" },
+      { code: "KLB", label: "कळंब" },
+      { code: "BHM", label: "भूम" },
+      { code: "TLJ", label: "तुळजापूर" },
+      { code: "UMR", label: "उमरगा" },
+      { code: "LHR", label: "लोहारा" },
+      { code: "WSH", label: "वाशी" },
+      { code: "PRD", label: "परंडा" },
+      { code: "TER", label: "विशेष शिबिर - तेर" }
+    ];
+
+    const TALUKA_LIST = ["धाराशिव", "कळंब", "भूम", "तुळजापूर", "उमरगा", "लोहारा", "वाशी", "परंडा", "इतर"];
+    const PRIORITY_GROUPS = ["ज्येष्ठ नागरिक", "दिव्यांग", "विद्यार्थी", "महिला", "BPL"];
+    const SCHEME_LIST = [
+      "PM-JAY / MJPJAY",
+      "आयुष्मान वय वंदना",
+      "मुख्यमंत्री सहाय्यता निधी (CMRF)",
+      "शासकीय रुग्णालय उपचार",
+      "दिव्यांग प्रमाणपत्र / UDID",
+      "श्रवणयंत्र / ट्रायसिकल (CSR)",
+      "इतर"
+    ];
+
+    const DOC_ITEMS = [
+      { key: "aadhaar", label: "१. आधार कार्ड (लाभार्थी)" },
+      { key: "ration", label: "२. रेशन कार्ड (पिवळे/केशरी/अंत्योदय)" },
+      { key: "ayushman", label: "३. आयुष्मान / MJPJAY कार्ड" },
+      { key: "incomeCert", label: "४. उत्पन्नाचा दाखला (तहसीलदार)" },
+      { key: "medicalReport", label: "५. वैद्यकीय अहवाल / प्रिस्क्रिप्शन" },
+      { key: "udid", label: "६. दिव्यांग प्रमाणपत्र / UDID कार्ड" },
+      { key: "bonafide", label: "७. शाळा बोनाफाईड / फोटो" },
+      { key: "bankOrOther", label: "८. बँक पासबुक / इतर" }
+    ];
+
+    /* RUNTIME STATE */
+    let appState = {
+      mode: "demo", // 'firebase' | 'demo'
+      fbReady: false,
+      auth: null,
+      db: null,
+      unsubBeneficiaries: null,
+      unsubStaff: null,
+      user: null, // { uid, email, role: 'admin' | 'staff', displayName, branchCode }
+      beneficiaries: [],
+      staff: [],
+      activeTab: "dashboard",
+      recordChip: "all",
+      detailRecordId: null
+    };
+
+    /* ========================================================= */
+    /* SECURITY & UTILITY HELPERS                                */
+    /* ========================================================= */
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function addDaysISO(baseISO, days) {
+      const d = baseISO ? new Date(baseISO + "T00:00:00") : new Date();
+      d.setDate(d.getDate() + days);
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDateMR(iso) {
+      if (!iso) return "—";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function branchLabel(code) {
+      const f = BRANCH_OPTIONS.find(b => b.code === code);
+      return f ? f.label : code;
+    }
+
+    function showToast(msg, type = "info") {
+      const root = document.getElementById("toast-root");
+      const el = document.createElement("div");
+      const color = type === "success" ? "bg-emerald-700 border-emerald-500"
+        : type === "error" ? "bg-red-700 border-red-500"
+        : type === "warn" ? "bg-amber-600 border-amber-400"
+        : "bg-navy-800 border-blue-400";
+      el.className = `${color} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg border pointer-events-auto transition-all`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-6px)";
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function copyText(text, successMsg = "कॉपी केले!") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (e) {
+        showToast("कॉपी करता आले नाही.", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      const btn = document.getElementById("confirm-ok-btn");
+      btn.onclick = () => {
+        closeModal("confirm-modal");
+        onConfirm();
+      };
+      openModal("confirm-modal");
+    }
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLS(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        showToast("स्थानिक स्टोरेज पूर्ण झाले आहे.", "error");
+      }
+    }
+
+    /* ========================================================= */
+    /* FIREBASE INITIALIZATION & OFFLINE PERSISTENCE             */
+    /* ========================================================= */
+    function getEffectiveFirebaseConfig() {
+      // 1. User-saved config in localStorage
+      const saved = readLS(LS_KEYS.FB_CONFIG, null);
+      if (saved && saved.apiKey && saved.projectId) return saved;
+      // 2. Canvas / environment injected global if available
+      if (typeof window.__firebase_config === "string") {
+        try {
+          const parsed = JSON.parse(window.__firebase_config);
+          if (parsed.apiKey && parsed.projectId) return parsed;
+        } catch {}
+      }
+      // 3. Hardcoded default block (if replaced by user)
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initFirebase() {
+      const cfg = getEffectiveFirebaseConfig();
+      const loginConnText = document.getElementById("login-conn-text");
+      if (!cfg) {
+        appState.fbReady = false;
+        loginConnText.textContent = "Firebase कॉन्फिग नाही (डेमो मोड उपलब्ध)";
+        updateSyncBadge();
+        updateSettingsDiagnostics();
+        return;
+      }
+
+      try {
+        if (firebase.apps.length) {
+          await firebase.app().delete();
+        }
+        firebase.initializeApp(cfg);
+        appState.auth = firebase.auth();
+        appState.db = firebase.firestore();
+
+        // Enable IndexedDB offline persistence gracefully
+        try {
+          await appState.db.enablePersistence({ synchronizeTabs: true });
+        } catch (persErr) {
+          console.warn("Offline persistence notice:", persErr.code);
+        }
+
+        appState.fbReady = true;
+        loginConnText.textContent = `Firebase कनेक्टेड (${cfg.projectId})`;
+
+        appState.auth.onAuthStateChanged(async (fbUser) => {
+          if (fbUser) {
+            await loadUserProfileAndEnter(fbUser);
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        appState.fbReady = false;
+        loginConnText.textContent = "Firebase कनेक्शन त्रुटी — कॉन्फिग तपासा";
+      }
+      updateSettingsDiagnostics();
+    }
+
+    async function loadUserProfileAndEnter(fbUser) {
+      let role = "staff";
+      let displayName = fbUser.email || "वापरकर्ता";
+      let branchCode = "DHR";
+      try {
+        const snap = await appState.db.collection("users").doc(fbUser.uid).get();
+        if (snap.exists) {
+          const data = snap.data();
+          if (data.active === false) {
+            await appState.auth.signOut();
+            showLoginError("तुमचे खाते निष्क्रिय केले आहे. मुख्य कार्यालयाशी संपर्क साधा.");
+            return;
+          }
+          role = data.role === "admin" ? "admin" : "staff";
+          displayName = data.displayName || displayName;
+          branchCode = data.branchCode || "DHR";
+        }
+      } catch (e) {
+        console.warn("Profile read fallback:", e);
+      }
+
+      appState.mode = "firebase";
+      appState.user = { uid: fbUser.uid, email: fbUser.email, role, displayName, branchCode };
+      enterAppUI();
+      attachFirestoreListeners();
+    }
+
+    function attachFirestoreListeners() {
+      detachFirestoreListeners();
+      appState.unsubBeneficiaries = appState.db.collection("beneficiaries")
+        .onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          const list = [];
+          snap.forEach(doc => {
+            const d = doc.data();
+            list.push({ id: doc.id, ...d, syncPending: doc.metadata.hasPendingWrites });
+          });
+          list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          appState.beneficiaries = list;
+          refreshAllViews();
+        }, (err) => {
+          console.error("Beneficiaries snapshot error:", err);
+          showToast("लाभार्थी डेटा सिंक करताना त्रुटी.", "error");
+        });
+
+      appState.unsubStaff = appState.db.collection("staff")
+        .onSnapshot((snap) => {
+          const list = [];
+          snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+          list.sort((a, b) => (a.name || "").localeCompare(b.name || "", "mr"));
+          appState.staff = list;
+          renderStaffTab();
+          populateStaffDropdown();
+        }, (err) => {
+          console.error("Staff snapshot error:", err);
+        });
+    }
+
+    function detachFirestoreListeners() {
+      if (typeof appState.unsubBeneficiaries === "function") {
+        appState.unsubBeneficiaries();
+        appState.unsubBeneficiaries = null;
+      }
+      if (typeof appState.unsubStaff === "function") {
+        appState.unsubStaff();
+        appState.unsubStaff = null;
+      }
+    }
+
+    /* ========================================================= */
+    /* AUTHENTICATION & DEMO MODE                                */
+    /* ========================================================= */
+    function showLoginError(msg) {
+      const box = document.getElementById("login-error");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function clearLoginError() {
+      document.getElementById("login-error").classList.add("hidden");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearLoginError();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-password").value;
+      if (!appState.fbReady || !appState.auth) {
+        showLoginError("Firebase कॉन्फिग केलेले नाही. कृपया वरील 'कॉन्फिग सेट करा' वापरून सेट करा किंवा खालील डेमो मोड सुरू करा.");
+        return;
+      }
+      const btn = document.getElementById("btn-login-submit");
+      btn.disabled = true;
+      btn.textContent = "लॉगिन सुरू आहे...";
+      try {
+        await appState.auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        const code = err.code || "";
+        let msg = "लॉगिन अयशस्वी. ईमेल व पासवर्ड पुन्हा तपासा.";
+        if (code.includes("user-not-found")) msg = "हा ईमेल नोंदणीकृत नाही.";
+        else if (code.includes("wrong-password") || code.includes("invalid-credential")) msg = "चुकीचा पासवर्ड किंवा ईमेल.";
+        else if (code.includes("too-many-requests")) msg = "अनेक अयशस्वी प्रयत्न. थोड्या वेळाने प्रयत्न करा.";
+        else if (code.includes("network-request-failed")) msg = "इंटरनेट कनेक्शन तपासा.";
+        showLoginError(msg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "लॉगिन करा";
+      }
+    });
+
+    async function handleForgotPassword() {
+      clearLoginError();
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        showLoginError("पासवर्ड रीसेट लिंक मिळवण्यासाठी प्रथम ईमेल पत्ता टाका.");
+        return;
+      }
+      if (!appState.fbReady || !appState.auth) {
+        showLoginError("Firebase कॉन्फिग सेट केल्यानंतर पासवर्ड रीसेट सुविधा चालेल.");
+        return;
+      }
+      try {
+        await appState.auth.sendPasswordResetEmail(email);
+        showToast("पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे.", "success");
+      } catch (err) {
+        showLoginError("ईमेल पाठवता आला नाही. अचूक ईमेल तपासा.");
+      }
+    }
+
+    function enterDemoMode(role) {
+      appState.mode = "demo";
+      appState.user = {
+        uid: "demo_" + role,
+        email: role === "admin" ? "admin@local-demo" : "staff@local-demo",
+        role: role,
+        displayName: role === "admin" ? "मुख्य अधिकारी (डेमो)" : "प्रतिनिधी (डेमो)",
+        branchCode: "DHR"
+      };
+      writeLS(LS_KEYS.DEMO_SESSION, appState.user);
+      appState.beneficiaries = readLS(LS_KEYS.DEMO_BENEFICIARIES, []);
+      appState.staff = readLS(LS_KEYS.DEMO_STAFF, []);
+      enterAppUI();
+      refreshAllViews();
+      showToast(role === "admin" ? "Admin डेमो मोड सुरू झाला." : "Staff डेमो मोड सुरू झाला.", "info");
+    }
+
+    function enterAppUI() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      const roleBadge = document.getElementById("role-badge");
+      const isAdmin = appState.user && appState.user.role === "admin";
+      roleBadge.textContent = isAdmin ? "मुख्य अधिकारी (Admin)" : "प्रतिनिधी (Staff)";
+      document.getElementById("dashboard-subtitle").textContent = isAdmin
+        ? "सर्व शाखा व शिबिरांचा एकत्रित थेट अहवाल"
+        : "शाखा नोंदणी व फॉलोअप आढावा";
+      document.getElementById("staff-admin-form-card").classList.toggle("hidden", !isAdmin);
+      updateSyncBadge();
+      updateSettingsDiagnostics();
+      navigateTo("dashboard");
+    }
+
+    async function handleLogout() {
+      detachFirestoreListeners();
+      if (appState.mode === "firebase" && appState.auth) {
+        try { await appState.auth.signOut(); } catch {}
+      }
+      localStorage.removeItem(LS_KEYS.DEMO_SESSION);
+      appState.user = null;
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      clearLoginError();
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("sync-badge");
+      const dot = document.getElementById("sync-dot");
+      const text = document.getElementById("sync-text");
+      const online = navigator.onLine;
+      if (appState.mode === "demo") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-100 border border-amber-400/50";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = "डेमो मोड (स्थानिक)";
+      } else if (online) {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-100 border border-emerald-400/50";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "ऑनलाइन • सिंक";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-100 border border-red-400/50";
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+        text.textContent = "ऑफलाइन • स्थानिक रांगेत";
+      }
+    }
+    window.addEventListener("online", updateSyncBadge);
+    window.addEventListener("offline", updateSyncBadge);
+
+    /* ========================================================= */
+    /* NAVIGATION                                                */
+    /* ========================================================= */
+    function navigateTo(tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      const target = document.getElementById("tab-" + tab);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.nav === tab;
+        if (b.closest("header")) {
+          b.className = active
+            ? "nav-btn px-4 py-2.5 text-sm font-bold text-white border-b-2 border-saffron-500 bg-white/5 transition whitespace-nowrap"
+            : "nav-btn px-4 py-2.5 text-sm font-bold text-blue-100 hover:text-white border-b-2 border-transparent transition whitespace-nowrap";
+        } else {
+          b.className = active
+            ? "nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-navy-800 bg-blue-50"
+            : "nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600";
+        }
+      });
+
+      if (tab === "dashboard") renderDashboard();
+      if (tab === "records") renderRecords();
+      if (tab === "staff") renderStaffTab();
+      if (tab === "settings") updateSettingsDiagnostics();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+    });
+
+    /* ========================================================= */
+    /* UNIQUE REFERENCE ID TRANSACTION GENERATOR                 */
+    /* ========================================================= */
+    async function generateUniqueRefId(branchCode, year) {
+      const code = branchCode.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "DHR";
+      const key = `${code}_${year}`;
+
+      if (appState.mode === "firebase" && appState.db) {
+        const counterRef = appState.db.collection("counters").doc(key);
+        const seq = await appState.db.runTransaction(async (tx) => {
+          const snap = await tx.get(counterRef);
+          const next = (snap.exists && Number.isFinite(snap.data().seq)) ? snap.data().seq + 1 : 1;
+          tx.set(counterRef, { seq: next, updatedAt: new Date().toISOString() }, { merge: true });
+          return next;
+        });
+        return { refId: `PF/${code}/${year}/${String(seq).padStart(4, "0")}`, code, seq };
+      }
+
+      // Local demo sequential transaction simulation
+      const counters = readLS(LS_KEYS.DEMO_COUNTERS, {});
+      const next = (counters[key] || 0) + 1;
+      counters[key] = next;
+      writeLS(LS_KEYS.DEMO_COUNTERS, counters);
+      return { refId: `PF/${code}/${year}/${String(next).padStart(4, "0")}`, code, seq: next };
+    }
+
+    /* ========================================================= */
+    /* FORM SETUP & SUBMISSION                                   */
+    /* ========================================================= */
+    function initStaticFormControls() {
+      // Talukas
+      const fTal = document.getElementById("f-taluka");
+      const dTal = document.getElementById("dash-filter-taluka");
+      fTal.innerHTML = TALUKA_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      dTal.innerHTML = `<option value="">सर्व तालुके</option>` + TALUKA_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+
+      // Dashboard Branch & Scheme Filters
+      const dBr = document.getElementById("dash-filter-branch");
+      dBr.innerHTML = `<option value="">सर्व शाखा</option>` + BRANCH_OPTIONS.map(b => `<option value="${b.code}">${b.code} — ${b.label}</option>`).join("");
+
+      const dSc = document.getElementById("dash-filter-scheme");
+      dSc.innerHTML = `<option value="">सर्व योजना</option>` + SCHEME_LIST.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+
+      // Priority group checkboxes
+      document.getElementById("f-priority-groups").innerHTML = PRIORITY_GROUPS.map(g => `
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" name="priorityGroup" value="${esc(g)}" class="w-4 h-4 accent-navy-800" />
+          <span>${esc(g)}</span>
+        </label>
+      `).join("");
+
+      // Scheme checkboxes
+      document.getElementById("f-schemes").innerHTML = SCHEME_LIST.map(s => `
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" name="schemeItem" value="${esc(s)}" class="w-4 h-4 accent-navy-800" />
+          <span>${esc(s)}</span>
+        </label>
+      `).join("");
+
+      // 8-Item Doc Checklist
+      document.getElementById("doc-checklist-grid").innerHTML = DOC_ITEMS.map(d => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="text-xs font-bold text-slate-800">${d.label}</span>
+          <select id="doc-${d.key}" onchange="updateLiveDocStatus()" class="pf-select sm:w-32 text-xs py-1.5">
+            <option value="आहे">आहे</option>
+            <option value="अपूर्ण">अपूर्ण</option>
+            <option value="लागू नाही" selected>लागू नाही</option>
+          </select>
+        </div>
+      `).join("");
+
+      document.getElementById("f-reg-date").value = todayISO();
+      updateLiveDocStatus();
+
+      // Letterhead setting restore
+      document.getElementById("opt-letterhead").checked = Boolean(readLS(LS_KEYS.LETTERHEAD, false));
+    }
+
+    function toggleCustomBranchInput() {
+      const val = document.getElementById("f-branch-code").value;
+      document.getElementById("custom-branch-wrap").classList.toggle("hidden", val !== "CUSTOM");
+    }
+
+    function updateLiveDocStatus() {
+      let hasMissing = false;
+      DOC_ITEMS.forEach(d => {
+        if (document.getElementById("doc-" + d.key)?.value === "अपूर्ण") hasMissing = true;
+      });
+      const badge = document.getElementById("live-doc-status");
+      if (hasMissing) {
+        badge.textContent = "अपूर्ण कागदपत्रे";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+      } else {
+        badge.textContent = "सर्व पूर्ण";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+      }
+    }
+
+    function populateStaffDropdown() {
+      const sel = document.getElementById("f-assigned-staff");
+      const currentVal = sel.value;
+      const activeStaff = appState.staff.filter(s => s.active !== false);
+      document.getElementById("no-staff-hint").classList.toggle("hidden", activeStaff.length > 0);
+      sel.innerHTML = `<option value="">-- कर्मचारी निवडा --</option>` +
+        activeStaff.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.roleLabel ? " (" + esc(s.roleLabel) + ")" : ""}</option>`).join("");
+      if (currentVal) sel.value = currentVal;
+    }
+
+    function resetBeneficiaryForm() {
+      document.getElementById("beneficiary-form").reset();
+      document.getElementById("edit-record-id").value = "";
+      document.getElementById("form-page-title").textContent = "नवीन लाभार्थी नोंदणी फॉर्म";
+      document.getElementById("btn-save-beneficiary").innerHTML = "<span>नोंदणी जतन करा व संदर्भ क्र. मिळवा</span>";
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+      document.getElementById("f-reg-date").value = todayISO();
+      toggleCustomBranchInput();
+      DOC_ITEMS.forEach(d => {
+        const el = document.getElementById("doc-" + d.key);
+        if (el) el.value = "लागू नाही";
+      });
+      updateLiveDocStatus();
+    }
+
+    function loadRecordForEdit(id) {
+      const r = appState.beneficiaries.find(x => x.id === id);
+      if (!r) return;
+      closeModal("detail-modal");
+      navigateTo("register");
+      document.getElementById("edit-record-id").value = r.id;
+      document.getElementById("form-page-title").textContent = `नोंदणी संपादित करा — ${r.refId}`;
+      document.getElementById("btn-save-beneficiary").innerHTML = "<span>बदल अद्ययावत करा</span>";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+
+      document.getElementById("f-reg-date").value = r.regDate || todayISO();
+      const knownBranch = BRANCH_OPTIONS.some(b => b.code === r.branchCode);
+      if (knownBranch) {
+        document.getElementById("f-branch-code").value = r.branchCode;
+      } else {
+        document.getElementById("f-branch-code").value = "CUSTOM";
+        document.getElementById("f-custom-code").value = r.branchCode || "";
+      }
+      toggleCustomBranchInput();
+
+      document.getElementById("f-reg-type").value = r.regType || "आरोग्य शिबिर";
+      document.getElementById("f-camp-name").value = r.campName || "";
+      document.getElementById("f-full-name").value = r.fullName || "";
+      document.getElementById("f-age").value = r.age ?? "";
+      document.getElementById("f-gender").value = r.gender || "पु.";
+      document.getElementById("f-taluka").value = r.taluka || "धाराशिव";
+      document.getElementById("f-village").value = r.village || "";
+      document.getElementById("f-mobile").value = r.mobile || "";
+      document.getElementById("f-alt-name").value = r.altName || "";
+      document.getElementById("f-alt-mobile").value = r.altMobile || "";
+      document.getElementById("f-source").value = r.source || "थेट";
+      document.getElementById("f-problem-desc").value = r.problemDesc || "";
+      document.getElementById("f-other-scheme").value = r.otherScheme || "";
+      document.getElementById("f-service-needed").value = r.serviceNeeded || "मोफत तपासणी";
+      document.getElementById("f-priority-level").value = r.priorityLevel || "नियमित";
+      document.getElementById("f-referred-to").value = r.referredTo || "";
+      document.getElementById("f-officer-doctor").value = r.officerOrDoctor || "";
+      document.getElementById("f-referral-letter").value = r.referralLetterNo || "";
+      document.getElementById("f-arogya-mitra").value = r.arogyaMitraInfo || "";
+      document.getElementById("f-other-doc-name").value = r.otherDocName || "";
+      document.getElementById("f-docs-due-date").value = r.docsDueDate || "";
+      document.getElementById("f-assigned-staff").value = r.assignedStaffId || "";
+      document.getElementById("f-consent").checked = Boolean(r.consentGiven);
+
+      document.querySelectorAll('input[name="priorityGroup"]').forEach(cb => {
+        cb.checked = Array.isArray(r.priorityGroups) && r.priorityGroups.includes(cb.value);
+      });
+      document.querySelectorAll('input[name="schemeItem"]').forEach(cb => {
+        cb.checked = Array.isArray(r.schemes) && r.schemes.includes(cb.value);
+      });
+      DOC_ITEMS.forEach(d => {
+        const el = document.getElementById("doc-" + d.key);
+        if (el) el.value = (r.docs && r.docs[d.key]) || "लागू नाही";
+      });
+      updateLiveDocStatus();
+    }
+
+    document.getElementById("beneficiary-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mobile = document.getElementById("f-mobile").value.replace(/\D/g, "");
+      if (mobile.length !== 10) {
+        showToast("कृपया अचूक १०-अंकी मोबाईल क्रमांक टाका.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-beneficiary");
+      btn.disabled = true;
+
+      try {
+        const editId = document.getElementById("edit-record-id").value;
+        const regDate = document.getElementById("f-reg-date").value || todayISO();
+        const year = Number(regDate.slice(0, 4)) || new Date().getFullYear();
+
+        let branchCode = document.getElementById("f-branch-code").value;
+        if (branchCode === "CUSTOM") {
+          branchCode = document.getElementById("f-custom-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (branchCode.length < 2) {
+            showToast("कृपया किमान २ अक्षरांचा कस्टम कोड टाका.", "error");
+            btn.disabled = false;
+            return;
+          }
+        }
+
+        const docs = {};
+        let hasMissing = false;
+        DOC_ITEMS.forEach(d => {
+          const val = document.getElementById("doc-" + d.key).value;
+          docs[d.key] = val;
+          if (val === "अपूर्ण") hasMissing = true;
+        });
+
+        const assignedStaffId = document.getElementById("f-assigned-staff").value;
+        const assignedObj = appState.staff.find(s => s.id === assignedStaffId);
+        const nowISO = new Date().toISOString();
+
+        const basePayload = {
+          regDate,
+          branchCode,
+          year,
+          regType: document.getElementById("f-reg-type").value,
+          campName: document.getElementById("f-camp-name").value.trim(),
+          taluka: document.getElementById("f-taluka").value,
+          village: document.getElementById("f-village").value.trim(),
+          fullName: document.getElementById("f-full-name").value.trim(),
+          age: document.getElementById("f-age").value ? Number(document.getElementById("f-age").value) : "",
+          gender: document.getElementById("f-gender").value,
+          mobile,
+          altName: document.getElementById("f-alt-name").value.trim(),
+          altMobile: document.getElementById("f-alt-mobile").value.replace(/\D/g, ""),
+          priorityGroups: Array.from(document.querySelectorAll('input[name="priorityGroup"]:checked')).map(c => c.value),
+          source: document.getElementById("f-source").value,
+          problemDesc: document.getElementById("f-problem-desc").value.trim(),
+          schemes: Array.from(document.querySelectorAll('input[name="schemeItem"]:checked')).map(c => c.value),
+          otherScheme: document.getElementById("f-other-scheme").value.trim(),
+          serviceNeeded: document.getElementById("f-service-needed").value,
+          priorityLevel: document.getElementById("f-priority-level").value,
+          referredTo: document.getElementById("f-referred-to").value.trim(),
+          officerOrDoctor: document.getElementById("f-officer-doctor").value.trim(),
+          referralLetterNo: document.getElementById("f-referral-letter").value.trim(),
+          arogyaMitraInfo: document.getElementById("f-arogya-mitra").value.trim(),
+          docs,
+          otherDocName: document.getElementById("f-other-doc-name").value.trim(),
+          docsStatus: hasMissing ? "अपूर्ण" : "सर्व पूर्ण",
+          docsDueDate: document.getElementById("f-docs-due-date").value,
+          assignedStaffId: assignedStaffId || "",
+          assignedStaffName: assignedObj ? assignedObj.name : "",
+          consentGiven: document.getElementById("f-consent").checked,
+          updatedAt: nowISO
+        };
+
+        if (editId) {
+          // Update existing record
+          if (appState.mode === "firebase" && appState.db) {
+            await appState.db.collection("beneficiaries").doc(editId).set(basePayload, { merge: true });
+          } else {
+            const idx = appState.beneficiaries.findIndex(x => x.id === editId);
+            if (idx >= 0) {
+              appState.beneficiaries[idx] = { ...appState.beneficiaries[idx], ...basePayload };
+              writeLS(LS_KEYS.DEMO_BENEFICIARIES, appState.beneficiaries);
+              refreshAllViews();
+            }
+          }
+          showToast("नोंदणी अद्ययावत झाली!", "success");
+          resetBeneficiaryForm();
+          navigateTo("records");
+        } else {
+          // New record with unique transaction Reference ID
+          const gen = await generateUniqueRefId(branchCode, year);
+          const followups = {
+            d1_3: { dueDate: addDaysISO(regDate, 3), doneDate: "", mode: "कॉल", note: "", done: false, byStaff: "" },
+            d7: { dueDate: addDaysISO(regDate, 7), doneDate: "", mode: "कॉल", note: "", done: false, byStaff: "" },
+            d15: { dueDate: addDaysISO(regDate, 15), doneDate: "", mode: "कॉल", note: "", done: false, byStaff: "" },
+            d30: { dueDate: addDaysISO(regDate, 30), doneDate: "", mode: "कॉल", note: "", done: false, byStaff: "", satisfaction: 0, cardGiven: false }
+          };
+
+          const fullDoc = {
+            ...basePayload,
+            refId: gen.refId,
+            branchCode: gen.code,
+            seq: gen.seq,
+            followups,
+            caseStatus: "प्रक्रिया सुरू",
+            closureReason: "",
+            createdByUid: appState.user?.uid || "",
+            createdByEmail: appState.user?.email || "",
+            createdAt: nowISO
+          };
+
+          let newId = "ben_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          if (appState.mode === "firebase" && appState.db) {
+            const docRef = await appState.db.collection("beneficiaries").add(fullDoc);
+            newId = docRef.id;
+          } else {
+            fullDoc.id = newId;
+            appState.beneficiaries.unshift(fullDoc);
+            writeLS(LS_KEYS.DEMO_BENEFICIARIES, appState.beneficiaries);
+            refreshAllViews();
+          }
+
+          showSuccessModal({ id: newId, ...fullDoc });
+        }
+      } catch (err) {
+        console.error("Save error:", err);
+        showToast("नोंदणी जतन करताना त्रुटी आली. पुन्हा प्रयत्न करा.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function showSuccessModal(record) {
+      document.getElementById("succ-ref-id").textContent = record.refId;
+      document.getElementById("succ-name").textContent = record.fullName;
+      document.getElementById("btn-succ-wa").onclick = () => sendWhatsAppRegistration(record);
+      document.getElementById("btn-succ-print").onclick = () => printSingleForm(record.id);
+      openModal("success-modal");
+    }
+
+    /* ========================================================= */
+    /* FOLLOW-UP HELPERS & WHATSAPP TEMPLATES                    */
+    /* ========================================================= */
+    function getNextPendingFollowup(r) {
+      const f = r.followups || {};
+      const order = [
+        { key: "d1_3", label: "दिवस १–३" },
+        { key: "d7", label: "दिवस ७" },
+        { key: "d15", label: "दिवस १५" },
+        { key: "d30", label: "दिवस ३०" }
+      ];
+      for (const s of order) {
+        if (f[s.key] && !f[s.key].done) {
+          return { key: s.key, label: s.label, dueDate: f[s.key].dueDate };
+        }
+      }
+      return null;
+    }
+
+    function getFollowupAlertState(r) {
+      if (r.caseStatus === "लाभ पूर्ण व समाधानी" || r.caseStatus === "अपात्र/नकार") return "closed";
+      const next = getNextPendingFollowup(r);
+      if (!next || !next.dueDate) return "ok";
+      const today = todayISO();
+      if (next.dueDate < today) return "overdue";
+      if (next.dueDate === today) return "today";
+      return "ok";
+    }
+
+    function getMissingDocsLabels(r) {
+      if (!r.docs) return [];
+      return DOC_ITEMS.filter(d => r.docs[d.key] === "अपूर्ण").map(d => d.label.replace(/^\d+\.\s*/, ""));
+    }
+
+    function buildWhatsAppRegMessage(r) {
+      const schemes = (r.schemes || []).concat(r.otherScheme ? [r.otherScheme] : []).join(", ") || "शासकीय योजना मार्गदर्शन";
+      const missing = getMissingDocsLabels(r);
+      const docLines = missing.length
+        ? missing.map((m, i) => `${i + 1}) ${m}`).join("\n")
+        : "सर्व आवश्यक कागदपत्रे उपलब्ध आहेत.";
+      return `नमस्कार ${r.fullName} जी,
+पवनराजे फाउंडेशन, धाराशिव मार्फत आपली नोंदणी झाली आहे.
+संदर्भ क्र.: ${r.refId}
+योजना/उपक्रम: ${schemes}
+
+पुढील प्रक्रियेसाठी कागदपत्र स्थिती:
+${docLines}
+
+कृपया अपूर्ण कागदपत्रे तयार झाल्यावर या क्रमांकावर फोटो पाठवा किंवा आमच्याशी संपर्क साधा.
+ही सेवा पूर्णपणे निःशुल्क आहे.
+हेल्पलाईन: ${OFFICIAL_HELPLINE_STR}
+— पवनराजे फाउंडेशन, धाराशिव`;
+    }
+
+    function buildWhatsApp30DayMessage(r) {
+      return `नमस्कार ${r.fullName} जी,
+पवनराजे फाउंडेशन (संदर्भ क्र.: ${r.refId}) तर्फे आपल्याला मिळालेल्या सेवेला आज ३० दिवस पूर्ण होत आहेत.
+सध्या आपली/कुटुंबातील सदस्याची प्रकृती कशी आहे? आपल्याला काही अडचण किंवा पुढील मदतीची गरज असल्यास कृपया या संदेशाला उत्तर द्या किंवा ${OFFICIAL_HELPLINE_STR} वर कॉल करा.
+आमच्या सेवेबद्दल आपला अनुभव १ ते ५ मध्ये कळवावा.
+— पवनराजे फाउंडेशन, धाराशिव`;
+    }
+
+    function openWhatsApp(mobile, text) {
+      const clean = String(mobile || "").replace(/\D/g, "");
+      if (clean.length < 10) {
+        showToast("वैध मोबाईल क्रमांक उपलब्ध नाही.", "error");
+        return;
+      }
+      const phone = clean.length === 10 ? "91" + clean : clean;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    }
+
+    function sendWhatsAppRegistration(r) {
+      openWhatsApp(r.mobile, buildWhatsAppRegMessage(r));
+    }
+
+    /* ========================================================= */
+    /* DASHBOARD RENDERING                                       */
+    /* ========================================================= */
+    function getDashboardFiltered() {
+      const br = document.getElementById("dash-filter-branch").value;
+      const tal = document.getElementById("dash-filter-taluka").value;
+      const from = document.getElementById("dash-filter-from").value;
+      const to = document.getElementById("dash-filter-to").value;
+      const sc = document.getElementById("dash-filter-scheme").value;
+      const st = document.getElementById("dash-filter-status").value;
+
+      return appState.beneficiaries.filter(r => {
+        if (br && r.branchCode !== br) return false;
+        if (tal && r.taluka !== tal) return false;
+        if (from && r.regDate < from) return false;
+        if (to && r.regDate > to) return false;
+        if (sc && !(Array.isArray(r.schemes) && r.schemes.includes(sc))) return false;
+        if (st && r.caseStatus !== st) return false;
+        return true;
+      });
+    }
+
+    function resetDashboardFilters() {
+      ["dash-filter-branch", "dash-filter-taluka", "dash-filter-from", "dash-filter-to", "dash-filter-scheme", "dash-filter-status"]
+        .forEach(id => { document.getElementById(id).value = ""; });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const list = getDashboardFiltered();
+      const today = todayISO();
+
+      const total = list.length;
+      const todayCount = list.filter(r => r.regDate === today).length;
+      const incompleteDocs = list.filter(r => r.docsStatus === "अपूर्ण").length;
+      const dueFollowups = list.filter(r => {
+        const st = getFollowupAlertState(r);
+        return st === "overdue" || st === "today";
+      }).length;
+      const urgentCount = list.filter(r => r.priorityLevel === "तातडीचे" && r.caseStatus !== "लाभ पूर्ण व समाधानी").length;
+      const completedCount = list.filter(r => r.caseStatus === "लाभ पूर्ण व समाधानी").length;
+
+      const scores = list.map(r => r.followups?.d30?.satisfaction || 0).filter(v => v >= 1 && v <= 5);
+      const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
+
+      const kpis = [
+        { label: "एकूण नोंदणी", val: total, cls: "border-navy-800 text-navy-900" },
+        { label: "आजच्या नोंदी", val: todayCount, cls: "border-blue-600 text-blue-800" },
+        { label: "अपूर्ण कागदपत्रे", val: incompleteDocs, cls: "border-amber-500 text-amber-800" },
+        { label: "थकीत / आजचे फॉलोअप", val: dueFollowups, cls: "border-red-600 text-red-700" },
+        { label: "तातडीची प्रकरणे", val: urgentCount, cls: "border-red-700 text-red-800" },
+        { label: "लाभ पूर्ण", val: completedCount, cls: "border-emerald-600 text-emerald-800" },
+        { label: "सरासरी समाधान", val: avgScore === "—" ? "—" : `${avgScore}/५`, cls: "border-saffron-600 text-amber-900" }
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 border-t-4 ${k.cls}">
+          <div class="text-[11px] font-bold text-slate-600 leading-tight">${k.label}</div>
+          <div class="text-xl sm:text-2xl font-extrabold mt-1">${k.val}</div>
+        </div>
+      `).join("");
+
+      // Overdue & Due Today Alerts
+      const alertItems = list
+        .filter(r => {
+          const st = getFollowupAlertState(r);
+          return st === "overdue" || st === "today";
+        })
+        .sort((a, b) => (getNextPendingFollowup(a)?.dueDate || "").localeCompare(getNextPendingFollowup(b)?.dueDate || ""))
+        .slice(0, 6);
+
+      const alertBox = document.getElementById("dash-alerts-list");
+      if (!alertItems.length) {
+        alertBox.innerHTML = `<div class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-3 text-center">सध्या कोणताही थकीत किंवा आजचा फॉलोअप प्रलंबित नाही!</div>`;
+      } else {
+        alertBox.innerHTML = alertItems.map(r => {
+          const st = getFollowupAlertState(r);
+          const next = getNextPendingFollowup(r);
+          const isOver = st === "overdue";
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${isOver ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isOver ? "bg-red-700 text-white" : "bg-amber-600 text-white"}">${isOver ? "थकीत" : "आजचा"} • ${esc(next?.label || "")}</span>
+                  <span class="text-xs font-extrabold text-navy-900">${esc(r.refId)}</span>
+                  <span class="text-sm font-bold text-slate-900">${esc(r.fullName)}</span>
+                </div>
+                <div class="text-xs text-slate-700 mt-0.5">${esc(r.village)}, ता. ${esc(r.taluka)} • देय दिनांक: <strong>${formatDateMR(next?.dueDate)}</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 shrink-0">
+                <a href="tel:${esc(r.mobile)}" class="bg-white border border-slate-300 text-slate-900 text-xs font-bold px-2.5 py-1.5 rounded-lg">कॉल</a>
+                <button type="button" onclick='openWhatsApp(${JSON.stringify(r.mobile)}, ${JSON.stringify(buildWhatsApp30DayMessage(r))})' class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">WhatsApp</button>
+                <button type="button" onclick="openDetailModal('${esc(r.id)}')" class="bg-navy-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">अपडेट करा</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Branch-wise summary
+      const brMap = {};
+      list.forEach(r => {
+        const key = r.branchCode || "DHR";
+        if (!brMap[key]) brMap[key] = { code: key, total: 0, docs: 0, fu: 0, done: 0, scores: [] };
+        brMap[key].total++;
+        if (r.docsStatus === "अपूर्ण") brMap[key].docs++;
+        const st = getFollowupAlertState(r);
+        if (st === "overdue" || st === "today") brMap[key].fu++;
+        if (r.caseStatus === "लाभ पूर्ण व समाधानी") brMap[key].done++;
+        const sat = r.followups?.d30?.satisfaction || 0;
+        if (sat >= 1) brMap[key].scores.push(sat);
+      });
+      const brRows = Object.values(brMap);
+      document.getElementById("branch-summary-tbody").innerHTML = brRows.length
+        ? brRows.map(b => {
+            const avg = b.scores.length ? (b.scores.reduce((x, y) => x + y, 0) / b.scores.length).toFixed(1) : "—";
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="px-3 py-2 font-bold text-navy-900">${esc(b.code)} <span class="text-xs text-slate-500 font-medium">(${esc(branchLabel(b.code))})</span></td>
+                <td class="px-2 py-2 text-center font-bold">${b.total}</td>
+                <td class="px-2 py-2 text-center ${b.docs ? "text-amber-800 font-bold" : "text-slate-500"}">${b.docs}</td>
+                <td class="px-2 py-2 text-center ${b.fu ? "text-red-700 font-bold" : "text-slate-500"}">${b.fu}</td>
+                <td class="px-2 py-2 text-center text-emerald-700 font-bold">${b.done}</td>
+                <td class="px-2 py-2 text-center font-bold">${avg}</td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="6" class="text-center py-6 text-slate-500 font-medium">अजून कोणतीही नोंद उपलब्ध नाही.</td></tr>`;
+
+      // Scheme breakdown bars
+      const scCounts = {};
+      SCHEME_LIST.forEach(s => { scCounts[s] = 0; });
+      list.forEach(r => (r.schemes || []).forEach(s => { scCounts[s] = (scCounts[s] || 0) + 1; }));
+      const maxVal = Math.max(1, ...Object.values(scCounts));
+      document.getElementById("scheme-breakdown").innerHTML = Object.entries(scCounts).map(([name, cnt]) => {
+        const pct = Math.round((cnt / maxVal) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span class="truncate pr-2">${esc(name)}</span>
+              <span>${cnt}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-navy-700 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    /* ========================================================= */
+    /* RECORDS LIST & DETAIL MODAL                               */
+    /* ========================================================= */
+    function openRecordsWithFilter(chip) {
+      appState.recordChip = chip;
+      updateChipUI();
+      navigateTo("records");
+    }
+
+    function updateChipUI() {
+      document.querySelectorAll(".chip-btn").forEach(btn => {
+        const active = btn.dataset.chip === appState.recordChip;
+        btn.className = active
+          ? "chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-navy-800 text-white"
+          : "chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200";
+      });
+    }
+
+    document.querySelectorAll(".chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.recordChip = btn.dataset.chip;
+        updateChipUI();
+        renderRecords();
+      });
+    });
+
+    function getFilteredRecords() {
+      const q = (document.getElementById("rec-search").value || "").trim().toLowerCase();
+      return appState.beneficiaries.filter(r => {
+        if (appState.recordChip === "due") {
+          const st = getFollowupAlertState(r);
+          if (st !== "overdue" && st !== "today") return false;
+        } else if (appState.recordChip === "docs" && r.docsStatus !== "अपूर्ण") return false;
+        else if (appState.recordChip === "urgent" && r.priorityLevel !== "तातडीचे") return false;
+        else if (appState.recordChip === "completed" && r.caseStatus !== "लाभ पूर्ण व समाधानी") return false;
+
+        if (q) {
+          const hay = `${r.fullName} ${r.refId} ${r.village} ${r.taluka} ${r.mobile} ${(r.schemes || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderRecords() {
+      const list = getFilteredRecords();
+      document.getElementById("records-count").textContent = list.length;
+      document.getElementById("records-empty").classList.toggle("hidden", list.length > 0);
+
+      // Mobile Cards
+      document.getElementById("records-cards").innerHTML = list.map(r => {
+        const st = getFollowupAlertState(r);
+        const next = getNextPendingFollowup(r);
+        const prioBadge = r.priorityLevel === "तातडीचे" ? "bg-red-100 text-red-800"
+          : r.priorityLevel === "मध्यम" ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700";
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-navy-800">${esc(r.refId)} ${r.syncPending ? '<span class="text-amber-600">• सिंक बाकी</span>' : ''}</div>
+                <div class="text-base font-extrabold text-slate-900">${esc(r.fullName)}</div>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${prioBadge}">${esc(r.priorityLevel)}</span>
+            </div>
+            <div class="text-xs text-slate-600">
+              ${esc(r.village)}, ता. ${esc(r.taluka)} • दि. ${formatDateMR(r.regDate)}
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-full ${r.docsStatus === "अपूर्ण" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}">कागदपत्रे: ${esc(r.docsStatus)}</span>
+              <span class="px-2 py-0.5 rounded-full ${st === "overdue" ? "bg-red-100 text-red-800" : st === "today" ? "bg-amber-100 text-amber-900" : "bg-blue-50 text-navy-800"}">
+                ${next ? `${next.label}: ${formatDateMR(next.dueDate)}` : "फॉलोअप पूर्ण"}
+              </span>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <a href="tel:${esc(r.mobile)}" class="flex-1 text-center bg-slate-100 text-slate-900 text-xs font-bold py-2 rounded-xl">कॉल</a>
+              <button type="button" onclick="openDetailModal('${esc(r.id)}')" class="flex-2 w-full bg-navy-800 text-white text-xs font-bold py-2 rounded-xl">फॉलोअप / तपशील</button>
+              <button type="button" onclick="printSingleForm('${esc(r.id)}')" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl">PDF</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Desktop Table
+      document.getElementById("records-tbody").innerHTML = list.map(r => {
+        const st = getFollowupAlertState(r);
+        const next = getNextPendingFollowup(r);
+        const doneSteps = ["d1_3", "d7", "d15", "d30"].filter(k => r.followups?.[k]?.done).length;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5">
+              <div class="font-extrabold text-navy-900">${esc(r.refId)}</div>
+              <div class="text-[11px] text-slate-500">${formatDateMR(r.regDate)}</div>
+            </td>
+            <td class="px-3 py-2.5">
+              <div class="font-bold text-slate-900">${esc(r.fullName)}</div>
+              <a href="tel:${esc(r.mobile)}" class="text-navy-700 font-semibold">${esc(r.mobile)}</a>
+            </td>
+            <td class="px-3 py-2.5">${esc(r.village)}<br/><span class="text-slate-500">ता. ${esc(r.taluka)}</span></td>
+            <td class="px-3 py-2.5">
+              <div class="truncate max-w-[160px] font-semibold">${esc((r.schemes || []).join(", ") || "—")}</div>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${r.priorityLevel === "तातडीचे" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-700"}">${esc(r.priorityLevel)}</span>
+            </td>
+            <td class="px-2 py-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.docsStatus === "अपूर्ण" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}">${esc(r.docsStatus)}</span>
+            </td>
+            <td class="px-2 py-2.5 text-center">
+              <div class="font-bold ${st === "overdue" ? "text-red-700" : st === "today" ? "text-amber-700" : "text-slate-700"}">${doneSteps}/४ पूर्ण</div>
+              <div class="text-[10px] text-slate-500">${next ? `${next.label} (${formatDateMR(next.dueDate)})` : "पूर्ण"}</div>
+            </td>
+            <td class="px-2 py-2.5 text-center font-bold text-slate-700">${esc(r.caseStatus)}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openDetailModal('${esc(r.id)}')" class="bg-navy-800 text-white font-bold px-2.5 py-1.5 rounded-lg">फॉलोअप</button>
+              <button type="button" onclick="printSingleForm('${esc(r.id)}')" class="bg-amber-600 text-white font-bold px-2.5 py-1.5 rounded-lg">PDF</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function openDetailModal(id) {
+      const r = appState.beneficiaries.find(x => x.id === id);
+      if (!r) return;
+      appState.detailRecordId = id;
+      document.getElementById("det-ref-id").textContent = `${r.refId} • ${formatDateMR(r.regDate)} • ${r.branchCode}`;
+      document.getElementById("det-title").textContent = r.fullName;
+
+      const fu = r.followups || {};
+      const stages = [
+        { key: "d1_3", title: "दिवस १–३ (पहिला संपर्क / प्रवेश)" },
+        { key: "d7", title: "दिवस ७ (प्रक्रिया / शस्त्रक्रिया)" },
+        { key: "d15", title: "दिवस १५ (प्रकृती / मंजुरी चौकशी)" },
+        { key: "d30", title: "दिवस ३० (घरभेट / अंतिम अभिप्राय)" }
+      ];
+
+      const stageCards = stages.map(st => {
+        const s = fu[st.key] || { dueDate: "", doneDate: "", mode: "कॉल", note: "", done: false, satisfaction: 0, cardGiven: false };
+        const extra30 = st.key === "d30" ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-200">
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">समाधान स्कोअर (१ ते ५)</label>
+              <select id="fu-sat-d30" class="pf-select text-xs py-1.5">
+                <option value="0" ${!s.satisfaction ? "selected" : ""}>निवडा</option>
+                <option value="1" ${s.satisfaction == 1 ? "selected" : ""}>१ ★</option>
+                <option value="2" ${s.satisfaction == 2 ? "selected" : ""}>२ ★★</option>
+                <option value="3" ${s.satisfaction == 3 ? "selected" : ""}>३ ★★★</option>
+                <option value="4" ${s.satisfaction == 4 ? "selected" : ""}>४ ★★★★</option>
+                <option value="5" ${s.satisfaction == 5 ? "selected" : ""}>५ ★★★★★</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 mt-4 cursor-pointer">
+              <input id="fu-card-d30" type="checkbox" class="w-4 h-4 accent-navy-800" ${s.cardGiven ? "checked" : ""} />
+              <span>संदर्भ कार्ड दिले</span>
+            </label>
+          </div>` : "";
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-navy-900 cursor-pointer">
+                <input id="fu-done-${st.key}" type="checkbox" class="w-4 h-4 accent-emerald-700" ${s.done ? "checked" : ""} />
+                <span>${st.title}</span>
+              </label>
+              <span class="text-[11px] font-bold text-slate-600">अपेक्षित: ${formatDateMR(s.dueDate)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-600 block">प्रत्यक्ष दिनांक</label>
+                <input id="fu-date-${st.key}" type="date" class="pf-input text-xs py-1.5" value="${esc(s.doneDate || "")}" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600 block">माध्यम</label>
+                <select id="fu-mode-${st.key}" class="pf-select text-xs py-1.5">
+                  <option value="कॉल" ${s.mode === "कॉल" ? "selected" : ""}>कॉल</option>
+                  <option value="भेट" ${s.mode === "भेट" ? "selected" : ""}>भेट</option>
+                  <option value="घरभेट" ${s.mode === "घरभेट" ? "selected" : ""}>घरभेट</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600 block">नोंद / स्थिती</label>
+                <input id="fu-note-${st.key}" type="text" class="pf-input text-xs py-1.5" value="${esc(s.note || "")}" placeholder="थोडक्यात नोंद..." />
+              </div>
+            </div>
+            ${extra30}
+          </div>`;
+      }).join("");
+
+      const missing = getMissingDocsLabels(r);
+      document.getElementById("detail-body").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+          <div><strong>गाव / तालुका:</strong> ${esc(r.village)}, ता. ${esc(r.taluka)}</div>
+          <div><strong>मोबाईल:</strong> <a href="tel:${esc(r.mobile)}" class="text-navy-800 font-bold underline">${esc(r.mobile)}</a></div>
+          <div><strong>योजना:</strong> ${esc((r.schemes || []).join(", ") || "—")} ${r.otherScheme ? "(" + esc(r.otherScheme) + ")" : ""}</div>
+          <div><strong>जबाबदार कर्मचारी:</strong> ${esc(r.assignedStaffName || "नियुक्त नाही")}</div>
+          <div class="sm:col-span-2"><strong>कागदपत्र स्थिती:</strong> <span class="font-bold ${missing.length ? "text-amber-800" : "text-emerald-800"}">${missing.length ? "अपूर्ण: " + esc(missing.join(", ")) : "सर्व आवश्यक कागदपत्रे पूर्ण"}</span></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-extrabold text-sm text-navy-900">३०-दिवसांचा फॉलोअप ट्रॅकर</h4>
+          ${stageCards}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-100 border border-slate-300">
+          <div>
+            <label class="pf-label">अंतिम केस स्थिती</label>
+            <select id="det-case-status" class="pf-select text-xs">
+              <option value="प्रक्रिया सुरू" ${r.caseStatus === "प्रक्रिया सुरू" ? "selected" : ""}>प्रक्रिया सुरू</option>
+              <option value="लाभ पूर्ण व समाधानी" ${r.caseStatus === "लाभ पूर्ण व समाधानी" ? "selected" : ""}>लाभ पूर्ण व समाधानी</option>
+              <option value="वाढीव मुदत" ${r.caseStatus === "वाढीव मुदत" ? "selected" : ""}>वाढीव मुदत</option>
+              <option value="अन्यत्र संदर्भित" ${r.caseStatus === "अन्यत्र संदर्भित" ? "selected" : ""}>अन्यत्र संदर्भित</option>
+              <option value="अपात्र/नकार" ${r.caseStatus === "अपात्र/नकार" ? "selected" : ""}>अपात्र/नकार</option>
+            </select>
+          </div>
+          <div>
+            <label class="pf-label">कारण / टीप (अपात्र किंवा वाढीव मुदत)</label>
+            <input id="det-closure-reason" type="text" class="pf-input text-xs" value="${esc(r.closureReason || "")}" placeholder="थोडक्यात कारण..." />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick='openWhatsApp(${JSON.stringify(r.mobile)}, ${JSON.stringify(buildWhatsAppRegMessage(r))})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl">WhatsApp: नोंदणी व कागदपत्र स्मरणपत्र</button>
+          <button type="button" onclick='openWhatsApp(${JSON.stringify(r.mobile)}, ${JSON.stringify(buildWhatsApp30DayMessage(r))})' class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl">WhatsApp: ३०-दिवस फॉलोअप अभिप्राय</button>
+        </div>
+      `;
+
+      const isAdmin = appState.user?.role === "admin";
+      document.getElementById("detail-footer").innerHTML = `
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadRecordForEdit('${esc(r.id)}')" class="bg-white border border-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">फॉर्म संपादित करा</button>
+          <button type="button" onclick="printSingleForm('${esc(r.id)}')" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl">A4 PDF प्रिंट</button>
+          ${isAdmin ? `<button type="button" onclick="confirmDeleteRecord('${esc(r.id)}')" class="bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-xl">हटवा</button>` : ""}
+        </div>
+        <button type="button" onclick="saveFollowupChanges()" class="bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl">फॉलोअप जतन करा</button>
+      `;
+
+      openModal("detail-modal");
+    }
+
+    async function saveFollowupChanges() {
+      const id = appState.detailRecordId;
+      const r = appState.beneficiaries.find(x => x.id === id);
+      if (!r) return;
+
+      const updatedFollowups = { ...(r.followups || {}) };
+      ["d1_3", "d7", "d15", "d30"].forEach(k => {
+        const done = document.getElementById("fu-done-" + k).checked;
+        const doneDate = document.getElementById("fu-date-" + k).value || (done ? todayISO() : "");
+        const prev = updatedFollowups[k] || {};
+        updatedFollowups[k] = {
+          ...prev,
+          done,
+          doneDate,
+          mode: document.getElementById("fu-mode-" + k).value,
+          note: document.getElementById("fu-note-" + k).value.trim(),
+          byStaff: appState.user?.displayName || ""
+        };
+      });
+      updatedFollowups.d30.satisfaction = Number(document.getElementById("fu-sat-d30")?.value || 0);
+      updatedFollowups.d30.cardGiven = Boolean(document.getElementById("fu-card-d30")?.checked);
+
+      const patch = {
+        followups: updatedFollowups,
+        caseStatus: document.getElementById("det-case-status").value,
+        closureReason: document.getElementById("det-closure-reason").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (appState.mode === "firebase" && appState.db) {
+          await appState.db.collection("beneficiaries").doc(id).set(patch, { merge: true });
+        } else {
+          const idx = appState.beneficiaries.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            appState.beneficiaries[idx] = { ...appState.beneficiaries[idx], ...patch };
+            writeLS(LS_KEYS.DEMO_BENEFICIARIES, appState.beneficiaries);
+            refreshAllViews();
+          }
+        }
+        closeModal("detail-modal");
+        showToast("फॉलोअप माहिती जतन झाली!", "success");
+      } catch (err) {
+        showToast("फॉलोअप जतन करताना त्रुटी.", "error");
+      }
+    }
+
+    function confirmDeleteRecord(id) {
+      askConfirm("नोंदणी हटवा", "तुम्हाला ही लाभार्थी नोंदणी कायमची हटवायची आहे का?", async () => {
+        try {
+          if (appState.mode === "firebase" && appState.db) {
+            await appState.db.collection("beneficiaries").doc(id).delete();
+          } else {
+            appState.beneficiaries = appState.beneficiaries.filter(x => x.id !== id);
+            writeLS(LS_KEYS.DEMO_BENEFICIARIES, appState.beneficiaries);
+            refreshAllViews();
+          }
+          closeModal("detail-modal");
+          showToast("नोंदणी हटवली.", "info");
+        } catch (err) {
+          showToast("नोंदणी हटवता आली नाही (फक्त Admin परवानगी).", "error");
+        }
+      });
+    }
+
+    /* ========================================================= */
+    /* STAFF MANAGEMENT (DYNAMIC FIRESTORE `staff`)              */
+    /* ========================================================= */
+    function resetStaffForm() {
+      document.getElementById("staff-form").reset();
+      document.getElementById("s-edit-id").value = "";
+      document.getElementById("staff-form-title").textContent = "+ नवीन कर्मचारी / प्रतिनिधी जोडा";
+      document.getElementById("btn-staff-cancel").classList.add("hidden");
+    }
+
+    document.getElementById("staff-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (appState.user?.role !== "admin") {
+        showToast("फक्त मुख्य अधिकारी (Admin) कर्मचारी जोडू शकतात.", "error");
+        return;
+      }
+      const mobile = document.getElementById("s-mobile").value.replace(/\D/g, "");
+      if (mobile.length !== 10) {
+        showToast("कृपया अचूक १०-अंकी मोबाईल क्रमांक टाका.", "error");
+        return;
+      }
+      const editId = document.getElementById("s-edit-id").value;
+      const nowISO = new Date().toISOString();
+      const payload = {
+        name: document.getElementById("s-name").value.trim(),
+        mobile,
+        roleLabel: document.getElementById("s-role-label").value.trim(),
+        branchCode: document.getElementById("s-branch").value,
+        active: true,
+        updatedAt: nowISO
+      };
+
+      try {
+        if (appState.mode === "firebase" && appState.db) {
+          if (editId) {
+            await appState.db.collection("staff").doc(editId).set(payload, { merge: true });
+          } else {
+            await appState.db.collection("staff").add({ ...payload, createdAt: nowISO });
+          }
+        } else {
+          if (editId) {
+            const idx = appState.staff.findIndex(s => s.id === editId);
+            if (idx >= 0) appState.staff[idx] = { ...appState.staff[idx], ...payload };
+          } else {
+            appState.staff.push({ id: "stf_" + Date.now(), ...payload, createdAt: nowISO });
+          }
+          writeLS(LS_KEYS.DEMO_STAFF, appState.staff);
+          renderStaffTab();
+          populateStaffDropdown();
+        }
+        resetStaffForm();
+        showToast("कर्मचारी माहिती जतन झाली!", "success");
+      } catch (err) {
+        showToast("कर्मचारी जतन करताना त्रुटी.", "error");
+      }
+    });
+
+    function editStaff(id) {
+      const s = appState.staff.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("s-edit-id").value = s.id;
+      document.getElementById("s-name").value = s.name || "";
+      document.getElementById("s-mobile").value = s.mobile || "";
+      document.getElementById("s-role-label").value = s.roleLabel || "";
+      document.getElementById("s-branch").value = s.branchCode || "DHR";
+      document.getElementById("staff-form-title").textContent = "कर्मचारी माहिती संपादित करा";
+      document.getElementById("btn-staff-cancel").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function toggleStaffActive(id) {
+      const s = appState.staff.find(x => x.id === id);
+      if (!s) return;
+      const next = s.active === false ? true : false;
+      if (appState.mode === "firebase" && appState.db) {
+        await appState.db.collection("staff").doc(id).set({ active: next, updatedAt: new Date().toISOString() }, { merge: true });
+      } else {
+        s.active = next;
+        writeLS(LS_KEYS.DEMO_STAFF, appState.staff);
+        renderStaffTab();
+        populateStaffDropdown();
+      }
+      showToast(next ? "कर्मचारी सक्रिय केला." : "कर्मचारी निष्क्रिय केला.", "info");
+    }
+
+    function deleteStaff(id) {
+      askConfirm("कर्मचारी हटवा", "हा कर्मचारी यादीतून कायमचा हटवायचा का?", async () => {
+        if (appState.mode === "firebase" && appState.db) {
+          await appState.db.collection("staff").doc(id).delete();
+        } else {
+          appState.staff = appState.staff.filter(s => s.id !== id);
+          writeLS(LS_KEYS.DEMO_STAFF, appState.staff);
+          renderStaffTab();
+          populateStaffDropdown();
+        }
+        showToast("कर्मचारी हटवला.", "info");
+      });
+    }
+
+    function renderStaffTab() {
+      const isAdmin = appState.user?.role === "admin";
+      const list = isAdmin ? appState.staff : appState.staff.filter(s => s.active !== false);
+      document.getElementById("staff-empty-state").classList.toggle("hidden", list.length > 0);
+      document.getElementById("staff-list-container").innerHTML = list.map(s => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-base text-navy-900">${esc(s.name)}</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.active !== false ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">${s.active !== false ? "सक्रिय" : "निष्क्रिय"}</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold mt-0.5">${esc(s.roleLabel || "प्रतिनिधी")} • शाखा: ${esc(s.branchCode || "—")}</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">${esc(s.mobile)}</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+            <a href="tel:${esc(s.mobile)}" class="bg-slate-100 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg">कॉल</a>
+            <button type="button" onclick='openWhatsApp(${JSON.stringify(s.mobile)}, "नमस्कार, पवनराजे फाउंडेशन, धाराशिव.")' class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
+            ${isAdmin ? `
+              <button type="button" onclick="editStaff('${esc(s.id)}')" class="bg-blue-50 text-navy-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">बदल</button>
+              <button type="button" onclick="toggleStaffActive('${esc(s.id)}')" class="bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-lg">${s.active !== false ? "थांबवा" : "सुरू करा"}</button>
+              <button type="button" onclick="deleteStaff('${esc(s.id)}')" class="bg-red-50 text-red-700 text-xs font-bold px-2.5 py-1.5 rounded-lg">हटवा</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ========================================================= */
+    /* SETTINGS, FIREBASE CONFIG MODAL & BACKUP/RESTORE          */
+    /* ========================================================= */
+    function saveLetterheadSetting() {
+      writeLS(LS_KEYS.LETTERHEAD, document.getElementById("opt-letterhead").checked);
+      showToast("लेटरहेड प्रिंट सेटिंग जतन झाली.", "success");
+    }
+
+    function openFirebaseConfigModal() {
+      const saved = readLS(LS_KEYS.FB_CONFIG, null);
+      if (saved) document.getElementById("fb-config-textarea").value = JSON.stringify(saved, null, 2);
+      openModal("fb-config-modal");
+    }
+
+    async function saveFirebaseConfigFromModal() {
+      const raw = document.getElementById("fb-config-textarea").value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast("apiKey आणि projectId आवश्यक आहेत.", "error");
+          return;
+        }
+        writeLS(LS_KEYS.FB_CONFIG, parsed);
+        closeModal("fb-config-modal");
+        showToast("Firebase कॉन्फिग जतन झाले! कनेक्ट होत आहे...", "success");
+        await initFirebase();
+      } catch (err) {
+        showToast("अवैध JSON फॉरमॅट. कृपया अचूक JSON पेस्ट करा.", "error");
+      }
+    }
+
+    function resetFirebaseConfig() {
+      localStorage.removeItem(LS_KEYS.FB_CONFIG);
+      showToast("स्थानिक Firebase कॉन्फिग हटवले.", "info");
+      updateSettingsDiagnostics();
+    }
+
+    function updateSettingsDiagnostics() {
+      const cfg = getEffectiveFirebaseConfig();
+      const box = document.getElementById("settings-conn-diag");
+      if (!box) return;
+      box.innerHTML = `
+        <div><strong>सध्याचा मोड:</strong> ${appState.mode === "firebase" ? "Firebase क्लाउड सिंक" : "डेमो मोड (स्थानिक)"}</div>
+        <div><strong>प्रोजेक्ट ID:</strong> ${cfg ? esc(cfg.projectId) : "सेट नाही"}</div>
+        <div><strong>इंटरनेट स्थिती:</strong> ${navigator.onLine ? "ऑनलाइन" : "ऑफलाइन"}</div>
+        <div><strong>अधिकृत हेल्पलाईन:</strong> ${OFFICIAL_HELPLINE_STR}</div>
+      `;
+    }
+
+    function exportJsonBackup() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        organization: "पवनराजे फाउंडेशन, धाराशिव",
+        helpline: OFFICIAL_HELPLINE_STR,
+        beneficiaries: appState.beneficiaries,
+        staff: appState.staff
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `pawanraje_backup_${todayISO()}.json`);
+      showToast("JSON बॅकअप डाउनलोड झाला.", "success");
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const bens = Array.isArray(parsed.beneficiaries) ? parsed.beneficiaries : [];
+          const stfs = Array.isArray(parsed.staff) ? parsed.staff : [];
+          if (!bens.length && !stfs.length) {
+            showToast("बॅकअप फाईलमध्ये डेटा आढळला नाही.", "warn");
+            return;
+          }
+
+          if (appState.mode === "firebase" && appState.db) {
+            for (const b of bens) {
+              const id = b.id || ("imp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+              const copy = { ...b }; delete copy.id;
+              await appState.db.collection("beneficiaries").doc(id).set(copy, { merge: true });
+            }
+            for (const s of stfs) {
+              const id = s.id || ("stf_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+              const copy = { ...s }; delete copy.id;
+              await appState.db.collection("staff").doc(id).set(copy, { merge: true });
+            }
+          } else {
+            const bMap = new Map(appState.beneficiaries.map(x => [x.id, x]));
+            bens.forEach(b => { if (b.id) bMap.set(b.id, b); });
+            appState.beneficiaries = Array.from(bMap.values());
+            writeLS(LS_KEYS.DEMO_BENEFICIARIES, appState.beneficiaries);
+
+            const sMap = new Map(appState.staff.map(x => [x.id, x]));
+            stfs.forEach(s => { if (s.id) sMap.set(s.id, s); });
+            appState.staff = Array.from(sMap.values());
+            writeLS(LS_KEYS.DEMO_STAFF, appState.staff);
+            refreshAllViews();
+          }
+          showToast("बॅकअप सुरक्षित मर्ज रिस्टोर झाला!", "success");
+        } catch (err) {
+          showToast("JSON फाईल वाचताना त्रुटी.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ========================================================= */
+    /* EXCEL (.xlsx) EXPORT WITH UTF-8 BOM CSV FALLBACK          */
+    /* ========================================================= */
+    function exportToExcel() {
+      const list = appState.activeTab === "dashboard" ? getDashboardFiltered() : getFilteredRecords();
+      if (!list.length) {
+        showToast("एक्सपोर्ट करण्यासाठी कोणतीही नोंद उपलब्ध नाही.", "warn");
+        return;
+      }
+
+      const rows = list.map(r => {
+        const fu = r.followups || {};
+        const fmtFu = (s) => !s ? "" : (s.done ? `पूर्ण (${formatDateMR(s.doneDate)}) ${s.note || ""}` : `प्रलंबित (${formatDateMR(s.dueDate)})`);
+        return {
+          "संदर्भ क्र.": r.refId || "",
+          "नोंदणी दिनांक": formatDateMR(r.regDate),
+          "शाखा / शिबिर": `${r.branchCode || ""} - ${r.campName || ""}`,
+          "तालुका": r.taluka || "",
+          "गाव": r.village || "",
+          "लाभार्थीचे नाव": r.fullName || "",
+          "वय / लिंग": `${r.age || ""} / ${r.gender || ""}`,
+          "मोबाईल क्र.": r.mobile || "",
+          "योजना": (r.schemes || []).concat(r.otherScheme ? [r.otherScheme] : []).join(", "),
+          "प्राधान्य": r.priorityLevel || "",
+          "कागदपत्र स्थिती": r.docsStatus || "",
+          "जबाबदार कर्मचारी": r.assignedStaffName || "",
+          "दिवस १-३ फॉलोअप": fmtFu(fu.d1_3),
+          "दिवस ७ फॉलोअप": fmtFu(fu.d7),
+          "दिवस १५ फॉलोअप": fmtFu(fu.d15),
+          "दिवस ३० फॉलोअप": fmtFu(fu.d30),
+          "समाधान स्कोअर": fu.d30?.satisfaction || "",
+          "केस स्थिती": r.caseStatus || ""
+        };
+      });
+
+      const fileNameBase = `पवनराजे_फाउंडेशन_अहवाल_${todayISO()}`;
+
+      if (window.XLSX && typeof XLSX.utils !== "undefined") {
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws1, "लाभार्थी यादी");
+
+        // Second Sheet: शाखावार सारांश
+        const brMap = {};
+        list.forEach(r => {
+          const k = r.branchCode || "DHR";
+          if (!brMap[k]) brMap[k] = { "कोड": k, "शाखा": branchLabel(k), "एकूण": 0, "अपूर्ण कागदपत्रे": 0, "लाभ पूर्ण": 0 };
+          brMap[k]["एकूण"]++;
+          if (r.docsStatus === "अपूर्ण") brMap[k]["अपूर्ण कागदपत्रे"]++;
+          if (r.caseStatus === "लाभ पूर्ण व समाधानी") brMap[k]["लाभ पूर्ण"]++;
+        });
+        const ws2 = XLSX.utils.json_to_sheet(Object.values(brMap));
+        XLSX.utils.book_append_sheet(wb, ws2, "शाखावार सारांश");
+
+        XLSX.writeFile(wb, `${fileNameBase}.xlsx`);
+        showToast("Excel (.xlsx) अहवाल डाउनलोड झाला!", "success");
+      } else {
+        // Offline UTF-8 BOM CSV fallback
+        const headers = Object.keys(rows[0]);
+        const csvLines = [headers.join(",")].concat(
+          rows.map(obj => headers.map(h => `"${String(obj[h] ?? "").replace(/"/g, '""')}"`).join(","))
+        );
+        const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        downloadBlob(blob, `${fileNameBase}.csv`);
+        showToast("CSV अहवाल डाउनलोड झाला!", "success");
+      }
+    }
+
+    /* ========================================================= */
+    /* A4 PDF PRINT TEMPLATES                                    */
+    /* ========================================================= */
+    function printSingleForm(id) {
+      const r = appState.beneficiaries.find(x => x.id === id);
+      if (!r) return;
+      const letterheadOn = Boolean(readLS(LS_KEYS.LETTERHEAD, false));
+      const headerHtml = letterheadOn
+        ? `<div class="letterhead-spacer"></div>`
+        : `<div style="text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:5px;margin-bottom:6px;">
+             <div style="font-size:15pt;font-weight:800;color:#1e3a8a;">पवनराजे फाउंडेशन, धाराशिव</div>
+             <div style="font-size:8.5pt;">पवनराजे कॉम्प्लेक्स, छत्रपती संभाजीनगर रोड, धाराशिव | हेल्पलाईन: <strong>${OFFICIAL_HELPLINE_STR}</strong></div>
+             <div style="font-size:8pt;font-weight:700;color:#b45309;margin-top:2px;">"शासकीय योजना मार्गदर्शन, नोंदणी व संदर्भ सेवा पूर्णपणे निःशुल्क आहे."</div>
+           </div>`;
+
+      const docsRows = [];
+      for (let i = 0; i < DOC_ITEMS.length; i += 2) {
+        const a = DOC_ITEMS[i], b = DOC_ITEMS[i + 1];
+        docsRows.push(`
+          <tr>
+            <td style="width:36%;">${a.label}</td>
+            <td style="width:14%;text-align:center;font-weight:700;">${esc(r.docs?.[a.key] || "लागू नाही")}</td>
+            <td style="width:36%;">${b.label}</td>
+            <td style="width:14%;text-align:center;font-weight:700;">${esc(r.docs?.[b.key] || "लागू नाही")}</td>
+          </tr>`);
+      }
+
+      const fu = r.followups || {};
+      const fuRow = (label, s) => `
+        <tr>
+          <td>${label}</td>
+          <td style="text-align:center;">${formatDateMR(s?.dueDate)}</td>
+          <td style="text-align:center;">${s?.done ? formatDateMR(s.doneDate) + " (" + esc(s.mode) + ")" : "—"}</td>
+          <td>${esc(s?.note || "")}</td>
+          <td style="text-align:center;">${esc(s?.byStaff || "")}</td>
+        </tr>`;
+
+      document.getElementById("print-container").innerHTML = `
+        <div class="no-break">
+          ${headerHtml}
+          <table class="print-table" style="margin-bottom:5px;">
+            <tr>
+              <th>संदर्भ क्र. (Ref ID)</th><td><strong>${esc(r.refId)}</strong></td>
+              <th>नोंदणी दिनांक</th><td>${formatDateMR(r.regDate)}</td>
+              <th>शाखा / शिबिर</th><td>${esc(r.branchCode)} — ${esc(r.campName || branchLabel(r.branchCode))}</td>
+            </tr>
+          </table>
+
+          <div class="print-section-title">१. लाभार्थीची वैयक्तिक व संपर्क माहिती</div>
+          <table class="print-table">
+            <tr><th>पूर्ण नाव</th><td><strong>${esc(r.fullName)}</strong></td><th>वय / लिंग</th><td>${esc(r.age || "—")} वर्षे / ${esc(r.gender)}</td></tr>
+            <tr><th>गाव / तालुका</th><td>${esc(r.village)}, ता. ${esc(r.taluka)}</td><th>मोबाईल क्र.</th><td><strong>${esc(r.mobile)}</strong></td></tr>
+            <tr><th>पर्यायी संपर्क</th><td>${esc(r.altName || "—")} ${r.altMobile ? "(" + esc(r.altMobile) + ")" : ""}</td><th>प्राधान्य गट</th><td>${esc((r.priorityGroups || []).join(", ") || "—")}</td></tr>
+          </table>
+
+          <div class="print-section-title">२. गरज, योजना व संदर्भ तपशील</div>
+          <table class="print-table">
+            <tr><th>समस्या / गरज</th><td colspan="3">${esc(r.problemDesc || "—")}</td></tr>
+            <tr><th>लागू योजना</th><td>${esc((r.schemes || []).join(", ") || "—")} ${esc(r.otherScheme || "")}</td><th>प्राधान्य स्तर</th><td><strong>${esc(r.priorityLevel)}</strong></td></tr>
+            <tr><th>संदर्भित ठिकाण</th><td>${esc(r.referredTo || "—")}</td><th>संदर्भ पत्र क्र.</th><td>${esc(r.referralLetterNo || "—")}</td></tr>
+          </table>
+
+          <div class="print-section-title">३. कागदपत्र तपासणी यादी (${esc(r.docsStatus)})</div>
+          <table class="print-table">${docsRows.join("")}</table>
+
+          <div style="font-size:8pt;border:1px solid #334155;padding:4px 6px;margin-top:5px;">
+            <strong>संमती:</strong> दिलेली माहिती खरी असून पुढील पाठपुराव्यासाठी व संबंधित रुग्णालय/कार्यालयाशी शेअर करण्यास माझी संमती आहे. ही सेवा पूर्णपणे निःशुल्क आहे.
+            <div style="display:flex;justify-content:space-between;margin-top:16px;font-weight:700;">
+              <span>लाभार्थी स्वाक्षरी: _________________</span>
+              <span>कर्मचारी (${esc(r.assignedStaffName || "_________")}): _________________</span>
+            </div>
+          </div>
+
+          <div class="print-section-title">४. ३०-दिवसांचा फॉलोअप ट्रॅकर (स्थिती: ${esc(r.caseStatus)})</div>
+          <table class="print-table">
+            <thead><tr><th>टप्पा</th><th>अपेक्षित</th><th>प्रत्यक्ष / माध्यम</th><th>तपशील</th><th>कर्मचारी</th></tr></thead>
+            <tbody>
+              ${fuRow("दिवस १–३", fu.d1_3)}
+              ${fuRow("दिवस ७", fu.d7)}
+              ${fuRow("दिवस १५", fu.d15)}
+              ${fuRow("दिवस ३० (समाधान: " + (fu.d30?.satisfaction || "—") + "/५)", fu.d30)}
+            </tbody>
+          </table>
+
+          <div class="tear-off">
+            <div style="font-size:8.5pt;">
+              ✂ <strong>लाभार्थी प्रत (कापून द्यावी):</strong> संदर्भ क्र.: <strong>${esc(r.refId)}</strong> | दि.: ${formatDateMR(r.regDate)} | नाव: <strong>${esc(r.fullName)}</strong><br/>
+              <strong>अधिकृत हेल्पलाईन: ${OFFICIAL_HELPLINE_STR}</strong> | ही सेवा पूर्णपणे निःशुल्क असून पुढील ३० दिवस आमचा प्रतिनिधी आपल्याशी संपर्क साधेल.
+            </div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 150);
+    }
+
+    function printConsolidatedReport() {
+      const list = appState.activeTab === "dashboard" ? getDashboardFiltered() : getFilteredRecords();
+      const rows = list.map((r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><strong>${esc(r.refId)}</strong></td>
+          <td>${formatDateMR(r.regDate)}</td>
+          <td>${esc(r.fullName)}<br/><span style="font-size:7.5pt;">${esc(r.mobile)}</span></td>
+          <td>${esc(r.village)}, ${esc(r.taluka)}</td>
+          <td>${esc((r.schemes || []).join(", ") || "—")}</td>
+          <td style="text-align:center;">${esc(r.docsStatus)}</td>
+          <td style="text-align:center;">${esc(r.caseStatus)}</td>
+        </tr>`).join("");
+
+      document.getElementById("print-container").innerHTML = `
+        <div style="text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;">
+          <div style="font-size:15pt;font-weight:800;color:#1e3a8a;">पवनराजे फाउंडेशन, धाराशिव — एकत्रित लाभार्थी अहवाल</div>
+          <div style="font-size:8.5pt;">पवनराजे कॉम्प्लेक्स, छत्रपती संभाजीनगर रोड, धाराशिव | हेल्पलाईन: <strong>${OFFICIAL_HELPLINE_STR}</strong></div>
+          <div style="font-size:8pt;margin-top:2px;">प्रिंट दिनांक: ${formatDateMR(todayISO())} | एकूण नोंदी: <strong>${list.length}</strong></div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>#</th><th>संदर्भ क्र.</th><th>दिनांक</th><th>लाभार्थी / मोबाईल</th><th>गाव / तालुका</th><th>योजना</th><th>कागदपत्रे</th><th>स्थिती</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="8" style="text-align:center;">कोणतीही नोंद नाही</td></tr>`}</tbody>
+        </table>
+      `;
+      setTimeout(() => window.print(), 150);
+    }
+
+    /* ========================================================= */
+    /* MASTER REFRESH & BOOT                                     */
+    /* ========================================================= */
+    function refreshAllViews() {
+      populateStaffDropdown();
+      renderDashboard();
+      renderRecords();
+      renderStaffTab();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      initStaticFormControls();
+      await initFirebase();
+
+      // Resume demo session if previously open
+      const savedDemo = readLS(LS_KEYS.DEMO_SESSION, null);
+      if (savedDemo && !appState.fbReady) {
+        enterDemoMode(savedDemo.role || "admin");
+      }
+    });
+  </script>
+</body>
+</html>
+```

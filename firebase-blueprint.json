@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated foundation operator preferences and default branch.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching path userId" },
+        "displayName": { "type": "string", "description": "Operator display name" },
+        "branchCode": { "type": "string", "description": "Default branch code e.g. DHR" },
+        "letterheadMode": { "type": "boolean", "description": "Leave 7.6cm top spacing for pre-printed A4 letterhead" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "branchCode", "letterheadMode", "createdAt", "updatedAt"]
+    },
+    "Beneficiary": {
+      "title": "Beneficiary",
+      "description": "Beneficiary registration record with 8-item document checklist and 30-day follow-up tracker.",
+      "type": "object",
+      "properties": {
+        "refId": { "type": "string", "description": "Unique reference ID e.g. PF/DHR/2026/0001" },
+        "branchCode": { "type": "string", "description": "Branch or camp code" },
+        "year": { "type": "integer", "description": "Registration year" },
+        "seq": { "type": "integer", "description": "Sequential counter number for branch and year" },
+        "regDate": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "regType": { "type": "string", "description": "Registration source type" },
+        "campName": { "type": "string", "description": "Camp or office location name" },
+        "taluka": { "type": "string", "description": "Taluka name" },
+        "village": { "type": "string", "description": "Village or ward name" },
+        "fullName": { "type": "string", "description": "Beneficiary full name" },
+        "age": { "type": "integer", "description": "Age in years (0 if omitted)" },
+        "gender": { "type": "string", "description": "Gender label" },
+        "mobile": { "type": "string", "description": "10-digit WhatsApp mobile number" },
+        "altName": { "type": "string", "description": "Alternate contact or relative name" },
+        "altMobile": { "type": "string", "description": "Alternate mobile number" },
+        "priorityGroups": { "type": "array", "description": "Selected priority groups" },
+        "source": { "type": "string", "description": "Information source" },
+        "problemDesc": { "type": "string", "description": "Brief description of need or illness" },
+        "schemes": { "type": "array", "description": "Selected government schemes" },
+        "otherScheme": { "type": "string", "description": "Other scheme name" },
+        "serviceNeeded": { "type": "string", "description": "Expected service" },
+        "priorityLevel": { "type": "string", "enum": ["नियमित", "मध्यम", "तातडीचे"], "description": "Urgency level" },
+        "referredTo": { "type": "string", "description": "Referred hospital or office" },
+        "officerOrDoctor": { "type": "string", "description": "Doctor or officer name" },
+        "referralLetterNo": { "type": "string", "description": "Numbered referral letter" },
+        "arogyaMitraInfo": { "type": "string", "description": "Arogya Mitra contact details" },
+        "docs": { "type": "object", "description": "8-item document checklist map" },
+        "otherDocName": { "type": "string", "description": "Other document name" },
+        "docsStatus": { "type": "string", "enum": ["अपूर्ण", "सर्व पूर्ण"], "description": "Computed document readiness" },
+        "docsDueDate": { "type": "string", "description": "Expected completion ISO date" },
+        "assignedStaffId": { "type": "string", "description": "Assigned staff document ID" },
+        "assignedStaffName": { "type": "string", "description": "Denormalized assigned staff name" },
+        "consentGiven": { "type": "boolean", "description": "Beneficiary consent confirmation" },
+        "followups": { "type": "object", "description": "30-day follow-up tracker map (d1_3, d7, d15, d30)" },
+        "caseStatus": { "type": "string", "enum": ["प्रक्रिया सुरू", "लाभ पूर्ण व समाधानी", "वाढीव मुदत", "अन्यत्र संदर्भित", "अपात्र/नकार"], "description": "Current case status" },
+        "closureReason": { "type": "string", "description": "Closure or extension note" },
+        "aiSummary": { "type": "string", "description": "Optional Gemini AI Marathi guidance summary" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "refId", "branchCode", "year", "seq", "regDate", "regType", "taluka", "village",
+        "fullName", "gender", "mobile", "priorityLevel", "docs", "docsStatus",
+        "consentGiven", "followups", "caseStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Dynamic staff or representative directory managed inside the app.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Staff full name" },
+        "mobile": { "type": "string", "description": "10-digit mobile number" },
+        "roleLabel": { "type": "string", "description": "Role or responsibility" },
+        "branchCode": { "type": "string", "description": "Assigned branch code" },
+        "active": { "type": "boolean", "description": "Whether staff member is active" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "mobile", "branchCode", "active", "createdAt", "updatedAt"]
+    },
+    "RefCounter": {
+      "title": "RefCounter",
+      "description": "Sequential transaction counter per branch code and year.",
+      "type": "object",
+      "properties": {
+        "seq": { "type": "integer", "description": "Last issued sequence number" },
+        "branchCode": { "type": "string", "description": "Branch code" },
+        "year": { "type": "integer", "description": "Year" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["seq", "branchCode", "year", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and print settings"
+    },
+    "/users/{userId}/beneficiaries/{beneficiaryId}": {
+      "schema": { "$ref": "#/entities/Beneficiary" },
+      "description": "Beneficiary registration and 30-day follow-up records scoped to the owner"
+    },
+    "/users/{userId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Dynamic staff roster scoped to the owner"
+    },
+    "/users/{userId}/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/RefCounter" },
+      "description": "Atomic sequential reference ID counters scoped to the owner"
+    }
+  }
+}

@@ -1,0 +1,203 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 12 &&
+        data.letterheadMode is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBeneficiary(data) {
+      return data.refId is string && data.refId.size() >= 1 && data.refId.size() <= 40 &&
+        data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 12 &&
+        data.year is int && data.year >= 2000 && data.year <= 2100 &&
+        data.seq is int && data.seq >= 1 &&
+        data.regDate is string && data.regDate.size() >= 1 && data.regDate.size() <= 20 &&
+        data.regType is string && data.regType.size() >= 1 && data.regType.size() <= 80 &&
+        (!('campName' in data) || (data.campName is string && data.campName.size() <= 150)) &&
+        data.taluka is string && data.taluka.size() >= 1 && data.taluka.size() <= 60 &&
+        data.village is string && data.village.size() >= 1 && data.village.size() <= 120 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        (!('age' in data) || (data.age is int && data.age >= 0 && data.age <= 130)) &&
+        data.gender is string && data.gender.size() >= 1 && data.gender.size() <= 30 &&
+        data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+        (!('altName' in data) || (data.altName is string && data.altName.size() <= 120)) &&
+        (!('altMobile' in data) || (data.altMobile is string && data.altMobile.size() <= 15)) &&
+        (!('priorityGroups' in data) || (data.priorityGroups is list && data.priorityGroups.size() <= 10 && (data.priorityGroups.size() == 0 || data.priorityGroups[0] is string))) &&
+        (!('source' in data) || (data.source is string && data.source.size() <= 60)) &&
+        (!('problemDesc' in data) || (data.problemDesc is string && data.problemDesc.size() <= 1500)) &&
+        (!('schemes' in data) || (data.schemes is list && data.schemes.size() <= 15 && (data.schemes.size() == 0 || data.schemes[0] is string))) &&
+        (!('otherScheme' in data) || (data.otherScheme is string && data.otherScheme.size() <= 150)) &&
+        (!('serviceNeeded' in data) || (data.serviceNeeded is string && data.serviceNeeded.size() <= 100)) &&
+        data.priorityLevel in ['नियमित', 'मध्यम', 'तातडीचे'] &&
+        (!('referredTo' in data) || (data.referredTo is string && data.referredTo.size() <= 200)) &&
+        (!('officerOrDoctor' in data) || (data.officerOrDoctor is string && data.officerOrDoctor.size() <= 150)) &&
+        (!('referralLetterNo' in data) || (data.referralLetterNo is string && data.referralLetterNo.size() <= 100)) &&
+        (!('arogyaMitraInfo' in data) || (data.arogyaMitraInfo is string && data.arogyaMitraInfo.size() <= 200)) &&
+        data.docs is map && data.docs.size() <= 12 &&
+        (!('otherDocName' in data) || (data.otherDocName is string && data.otherDocName.size() <= 150)) &&
+        data.docsStatus in ['अपूर्ण', 'सर्व पूर्ण'] &&
+        (!('docsDueDate' in data) || (data.docsDueDate is string && data.docsDueDate.size() <= 20)) &&
+        (!('assignedStaffId' in data) || (data.assignedStaffId is string && data.assignedStaffId.size() <= 128)) &&
+        (!('assignedStaffName' in data) || (data.assignedStaffName is string && data.assignedStaffName.size() <= 150)) &&
+        data.consentGiven is bool &&
+        data.followups is map && data.followups.size() <= 6 &&
+        data.caseStatus in ['प्रक्रिया सुरू', 'लाभ पूर्ण व समाधानी', 'वाढीव मुदत', 'अन्यत्र संदर्भित', 'अपात्र/नकार'] &&
+        (!('closureReason' in data) || (data.closureReason is string && data.closureReason.size() <= 500)) &&
+        (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 2500)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStaff(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+        (!('roleLabel' in data) || (data.roleLabel is string && data.roleLabel.size() <= 100)) &&
+        data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 12 &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCounter(data) {
+      return data.seq is int && data.seq >= 1 && data.seq <= 1000000 &&
+        data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 12 &&
+        data.year is int && data.year >= 2000 && data.year <= 2100 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'branchCode', 'letterheadMode', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'branchCode', 'letterheadMode', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'branchCode', 'letterheadMode', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /beneficiaries/{beneficiaryId} {
+        allow get: if isOwner(userId) && isValidId(beneficiaryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(beneficiaryId) &&
+          incoming().keys().hasAll([
+            'refId', 'branchCode', 'year', 'seq', 'regDate', 'regType', 'taluka', 'village',
+            'fullName', 'gender', 'mobile', 'priorityLevel', 'docs', 'docsStatus',
+            'consentGiven', 'followups', 'caseStatus', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'refId', 'branchCode', 'year', 'seq', 'regDate', 'regType', 'campName', 'taluka',
+            'village', 'fullName', 'age', 'gender', 'mobile', 'altName', 'altMobile',
+            'priorityGroups', 'source', 'problemDesc', 'schemes', 'otherScheme', 'serviceNeeded',
+            'priorityLevel', 'referredTo', 'officerOrDoctor', 'referralLetterNo', 'arogyaMitraInfo',
+            'docs', 'otherDocName', 'docsStatus', 'docsDueDate', 'assignedStaffId', 'assignedStaffName',
+            'consentGiven', 'followups', 'caseStatus', 'closureReason', 'aiSummary',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidBeneficiary(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(beneficiaryId) &&
+          isValidBeneficiary(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().refId == existing().refId &&
+          incoming().branchCode == existing().branchCode &&
+          incoming().year == existing().year &&
+          incoming().seq == existing().seq &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'regDate', 'regType', 'campName', 'taluka', 'village', 'fullName', 'age', 'gender',
+            'mobile', 'altName', 'altMobile', 'priorityGroups', 'source', 'problemDesc', 'schemes',
+            'otherScheme', 'serviceNeeded', 'priorityLevel', 'referredTo', 'officerOrDoctor',
+            'referralLetterNo', 'arogyaMitraInfo', 'docs', 'otherDocName', 'docsStatus', 'docsDueDate',
+            'assignedStaffId', 'assignedStaffName', 'consentGiven', 'followups', 'caseStatus',
+            'closureReason', 'aiSummary', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(beneficiaryId);
+      }
+
+      match /staff/{staffId} {
+        allow get: if isOwner(userId) && isValidId(staffId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(staffId) &&
+          incoming().keys().hasAll(['name', 'mobile', 'branchCode', 'active', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['name', 'mobile', 'roleLabel', 'branchCode', 'active', 'createdAt', 'updatedAt']) &&
+          isValidStaff(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(staffId) &&
+          isValidStaff(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mobile', 'roleLabel', 'branchCode', 'active', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(staffId);
+      }
+
+      match /counters/{counterId} {
+        allow get: if isOwner(userId) && isValidId(counterId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(counterId) &&
+          incoming().keys().hasAll(['seq', 'branchCode', 'year', 'updatedAt']) &&
+          incoming().keys().hasOnly(['seq', 'branchCode', 'year', 'updatedAt']) &&
+          isValidCounter(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(counterId) &&
+          isValidCounter(incoming()) &&
+          incoming().seq >= existing().seq &&
+          incoming().branchCode == existing().branchCode &&
+          incoming().year == existing().year &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['seq', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(counterId);
+      }
+    }
+  }
+}

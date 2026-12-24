@@ -1,0 +1,6 @@
+{
+  "name": "पवनराजे फाउंडेशन",
+  "description": "पवनराजे फाउंडेशन, धाराशिव — शासकीय योजना लाभार्थी नोंदणी, युनिक संदर्भ क्रमांक, ३०-दिवस फॉलोअप व AI सहाय्य प्रणाली",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
