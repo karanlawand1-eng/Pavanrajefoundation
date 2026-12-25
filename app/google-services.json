@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "777496627966",
+    "project_id": "pavanrajefoundation-75043",
+    "storage_bucket": "pavanrajefoundation-75043.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:777496627966:android:b4ae23e179fb3a5f2b33af",
+        "android_client_info": {
+          "package_name": "com.aistudio.pawanraje.dhvpfq"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "777496627966-1r0bra2emjg4s66tslgmjsq7ck1tu36e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaiHKm6QMeO_94jairzfUUQN1314z5fgQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "777496627966-1r0bra2emjg4s66tslgmjsq7ck1tu36e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:777496627966:android:0336188338d6fe032b33af",
+        "android_client_info": {
+          "package_name": "com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "777496627966-1r0bra2emjg4s66tslgmjsq7ck1tu36e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaiHKm6QMeO_94jairzfUUQN1314z5fgQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "777496627966-1r0bra2emjg4s66tslgmjsq7ck1tu36e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
